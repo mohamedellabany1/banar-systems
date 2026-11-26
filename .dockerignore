@@ -1,0 +1,6 @@
+data/
+original/
+.github/
+.git/
+*.zip
+README.md
