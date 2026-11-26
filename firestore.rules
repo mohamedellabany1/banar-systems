@@ -1,0 +1,43 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // اكتب نفس الإيميلات الموجودة في site/firebase-config.js (بحروف صغيرة)
+    function em()       { return request.auth.token.email.lower(); }
+    function isOwner()  { return request.auth != null && em() in ['owner@banar.sa']; }
+    function isWriter() { return isOwner() || (request.auth != null && em() in ['manager@banar.sa']); }
+    function isMember() { return isWriter() || (request.auth != null && em() in []); }
+
+    // أسماء المستخدمين (تظهر في سجل المصروفات)
+    match /profiles/{uid} {
+      allow read: if isMember();
+      allow write: if request.auth != null && request.auth.uid == uid;
+    }
+
+    // لوحة المتابعة: القائمة يعدّلها المالك، و"تمت المراجعة" خاصة بكل شخص
+    match /apps/portal/systems/{id} {
+      allow read: if isMember();
+      allow write: if isOwner();
+    }
+    match /apps/portal/data/users/{uid}/{doc} {
+      allow read, write: if request.auth != null && request.auth.uid == uid;
+    }
+
+    // أرصدة البنوك: الكل يقرأ، المالك فقط يكتب
+    match /apps/banks/{coll}/{id} {
+      allow read: if isMember();
+      allow write: if isOwner();
+    }
+
+    // سداد المصروفات: المالك يجهّز والمدير يعتمد؛ الإعدادات للمالك فقط
+    match /apps/expenses/{coll}/{id} {
+      allow read: if isMember();
+      allow write: if (coll == 'settings' && isOwner()) || (coll != 'settings' && isWriter());
+    }
+
+    // مشاريع وجا وجسارة
+    match /apps/{app}/state/{id} {
+      allow read: if isMember() && app in ['waja', 'jasara'];
+      allow write: if isWriter() && app in ['waja', 'jasara'];
+    }
+  }
+}

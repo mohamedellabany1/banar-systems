@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>بنار | استيراد البيانات</title>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-storage-compat.js"></script>
+<script src="/firebase-config.js"></script>
+<script src="/claude-shim.js" data-page="_import"></script>
+<style>
+body{margin:0;font:16px/1.6 "IBM Plex Sans Arabic",Tahoma,sans-serif;background:#f6f4ef;color:#18231e}
+.w{max-width:640px;margin:40px auto;padding:24px;background:#fff;border:1px solid #e4dfd3;border-radius:18px}
+h1{margin:0 0 6px;font-size:24px;color:#234a3a}p{color:#66716b}
+input[type=file]{margin:14px 0;font-size:16px}
+button{min-height:44px;padding:0 20px;border-radius:12px;border:0;background:#234a3a;color:#fff;font-size:15px;font-weight:600;cursor:pointer}
+pre{background:#f6f4ef;border-radius:10px;padding:12px;white-space:pre-wrap;font-size:14px;max-height:360px;overflow:auto}
+</style>
+</head>
+<body>
+<div class="w">
+  <h1>استيراد البيانات الحالية</h1>
+  <p>سجّل الدخول بحساب المالك، ثم اختر كل ملفات مجلد <b>data</b> مرة واحدة واضغط «استيراد». بعد ما ينتهي احذف هذه الصفحة من الموقع.</p>
+  <input type="file" id="f" multiple accept=".json">
+  <div><button id="go">استيراد</button></div>
+  <pre id="log">—</pre>
+</div>
+<script>
+{
+const MAP={
+  "banks-days.json":"apps/banks/days",
+  "expenses-reports.json":"apps/expenses/reports",
+  "expenses-versions.json":"apps/expenses/versions",
+  "expenses-settings.json":"apps/expenses/settings",
+  "portal-systems.json":"apps/portal/systems",
+  "waja-state.json":"apps/waja/state",
+  "jasara-state.json":"apps/jasara/state"
+};
+const log=m=>{const l=document.getElementById("log");l.textContent=(l.textContent==="—"?"":l.textContent+"\n")+m;};
+document.getElementById("go").onclick=async()=>{
+  await claude.use("user");
+  const fs=firebase.firestore(), files=[...document.getElementById("f").files];
+  if(!files.length){log("اختر الملفات أولاً");return;}
+  for(const file of files){
+    const coll=MAP[file.name]; if(!coll){log("تجاهل: "+file.name);continue;}
+    try{
+      const data=JSON.parse(await file.text());
+      if(/-state\.json$/.test(file.name)){ await fs.doc(coll+"/main").set(data); log("✓ "+file.name+" (حالة المشاريع)"); continue; }
+      let n=0; for(const d of data){ await fs.doc(coll+"/"+d.id).set(d.data); n++; }
+      log("✓ "+file.name+" — "+n+" سجل");
+    }catch(e){ log("✗ "+file.name+": "+(e.message||e)); }
+  }
+  log("انتهى.");
+};
+}
+</script>
+</body>
+</html>

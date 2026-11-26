@@ -1,0 +1,6 @@
+# بيانات مالية — لا ترفع
+data/
+*.zip
+.firebase/
+node_modules/
+.DS_Store

@@ -1,0 +1,11 @@
+rules_version = '2';
+service firebase.storage {
+  match /b/{bucket}/o {
+    // المرفقات (فواتير PDF وصور المشاريع). أسماء الملفات عشوائية 32 حرفاً.
+    match /blobs/{id} {
+      allow read: if true;   // لازم تكون مقروءة عشان تظهر داخل <img> وعارض الـ PDF
+      allow create, update: if request.auth != null && request.resource.size < 25 * 1024 * 1024;
+      allow delete: if request.auth != null;
+    }
+  }
+}

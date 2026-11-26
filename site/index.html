@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>بنار | لوحة المتابعة اليومية</title>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-storage-compat.js"></script>
+<script src="/firebase-config.js"></script>
+<script src="/claude-shim.js" data-page="portal"></script>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: هادئ ورسمي، بثقة شركة قابضة — ورقة بنار الرسمية.
+   IDEA: ملف المتابعة الصباحي الذي يوضع على مكتب المدير: غلاف أخضر بختم ذهبي ثم بنود مرتبة.
+   PICTURE: الشريط الأخضر بالشعار والختم ومؤشر "راجعت اليوم"، ثم بطاقات الأنظمة بالترتيب.
+   COLOUR and TYPE: أخضر بنار #234a3a، ذهبي الختم #c4a464، أبيض الورق؛ الليل أخضر عميق. IBM Plex Sans Arabic.
+   LAYOUT: شريط علوي كامل العرض، قائمة أنظمة بعمود واحد واضح، تذييل بيانات الشركة كما في الورق الرسمي. */
+:root{color-scheme:light dark;
+--bg:light-dark(#f6f4ef,#0c1612);--card:light-dark(#ffffff,#13221b);--ink:light-dark(#18231e,#e9ece8);
+--mut:light-dark(#66716b,#9db0a6);--line:light-dark(#e4dfd3,#22362d);--soft:light-dark(#faf8f3,#101d17);
+--green:#234a3a;--green2:light-dark(#2d5e49,#7fb59a);--gold:#c4a464;--goldtx:light-dark(#8a6d33,#d8bd84);
+--goldbg:light-dark(#f6efe0,#2a2618);--ok:light-dark(#2d6b4f,#8fd0ad);--okbg:light-dark(#e6f1ea,#183528);
+--red:light-dark(#a8413a,#f0a198);--shadow:light-dark(0 1px 2px #234a3a10,0 1px 2px #0006)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.6 "IBM Plex Sans Arabic",Tahoma,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
+button,input,textarea{font:inherit;color:inherit}button{cursor:pointer}
+a{color:inherit}
+.num{font-variant-numeric:tabular-nums;direction:ltr;unicode-bidi:isolate;white-space:nowrap}
+:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+
+.top{background:var(--green);color:#f1ede3;position:relative;overflow:hidden}
+.top::after{content:"";position:absolute;inset:auto 0 0 0;height:3px;background:linear-gradient(90deg,transparent,var(--gold) 15%,var(--gold) 85%,transparent)}
+.stamp{position:absolute;width:340px;height:340px;inset-inline-start:-70px;top:-60px;opacity:.13;pointer-events:none}
+.top-in{position:relative;max-width:1100px;margin:0 auto;padding:22px max(4vw,16px) 30px}
+.bar{display:flex;align-items:center;gap:14px}
+.logo{height:52px;width:auto;display:block}
+.bar .sp{flex:1}
+.tbtn{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 14px;border-radius:12px;border:1px solid #ffffff38;background:#ffffff12;color:#f1ede3;font-size:14px}
+.tbtn:hover{background:#ffffff22}
+.tbtn svg{width:18px;height:18px}
+.hero{display:flex;flex-wrap:wrap;align-items:flex-end;gap:20px 36px;margin-top:30px}
+.hello{flex:1 1 320px}
+.hello .g{color:#d8c79f;font-size:15px}
+.hello h1{margin:4px 0 6px;font-size:clamp(28px,4vw,42px);line-height:1.1;font-weight:600;text-wrap:balance}
+.hello .d{color:#cddbd3;font-size:15px}
+.prog{display:flex;align-items:center;gap:16px;background:#0000001f;border:1px solid #ffffff22;border-radius:16px;padding:14px 18px}
+.ring{width:66px;height:66px;flex:none}
+.ring circle{fill:none;stroke-width:7}
+.ring .bg{stroke:#ffffff26}.ring .fg{stroke:var(--gold);stroke-linecap:round;transition:stroke-dashoffset .5s}
+.prog .t{font-size:13px;color:#cddbd3}.prog .v{font-size:24px;font-weight:600;line-height:1.2}
+
+main{max-width:1100px;margin:0 auto;padding:28px max(4vw,16px) 40px}
+.sec-h{display:flex;align-items:center;gap:12px;margin:0 0 14px;flex-wrap:wrap}
+.sec-h h2{margin:0;font-size:19px;font-weight:600}
+.sec-h .hint{color:var(--mut);font-size:14px}
+.sec-h .sp{flex:1}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 16px;border-radius:12px;border:1px solid var(--line);background:var(--card);font-size:15px;font-weight:500;text-decoration:none;white-space:nowrap}
+.btn:hover{background:var(--soft)}
+.btn.pri{background:var(--green);border-color:var(--green);color:#fff}
+.btn.pri:hover{background:#1a3a2d}
+.btn.sm{min-height:36px;padding:0 12px;font-size:14px;border-radius:10px}
+.btn svg{width:16px;height:16px}
+
+.list{display:grid;gap:14px}
+.sys{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:18px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px 20px;box-shadow:var(--shadow);transition:border-color .2s}
+.sys.done{border-color:light-dark(#b9d3c4,#2f5a46)}
+.ico{width:64px;height:64px;border-radius:16px;background:var(--goldbg);display:grid;place-items:center;position:relative}
+.ico svg{width:34px;height:34px;color:var(--goldtx)}
+.ico .ord{position:absolute;top:-8px;inset-inline-end:-8px;min-width:26px;height:26px;padding:0 6px;border-radius:99px;background:var(--green);color:#fff;font-size:13px;font-weight:600;display:grid;place-items:center;border:2px solid var(--card)}
+.sys h3{margin:0;font-size:19px;font-weight:600;line-height:1.35}
+.sys p{margin:2px 0 0;color:var(--mut);font-size:15px}
+.acts{display:flex;gap:10px;align-items:center;flex-wrap:wrap;justify-content:flex-end}
+.chk{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 14px;border-radius:12px;border:1px dashed var(--line);background:transparent;font-size:14px;color:var(--mut)}
+.chk .box{width:20px;height:20px;border-radius:6px;border:2px solid currentColor;display:grid;place-items:center}
+.chk .box svg{width:13px;height:13px;opacity:0}
+.chk.on{border-style:solid;border-color:transparent;background:var(--okbg);color:var(--ok);font-weight:500}
+.chk.on .box{background:var(--ok);border-color:var(--ok)}.chk.on .box svg{opacity:1;color:var(--card)}
+.own{display:flex;gap:4px}
+.ib{width:36px;height:36px;border-radius:10px;border:1px solid var(--line);background:var(--soft);display:grid;place-items:center;color:var(--mut)}
+.ib:hover{color:var(--ink)}.ib:disabled{opacity:.35;cursor:default}
+.ib svg{width:16px;height:16px}
+.ib.del:hover{color:var(--red)}
+.empty{background:var(--card);border:1px dashed var(--line);border-radius:18px;padding:40px 20px;text-align:center;color:var(--mut)}
+.skel{height:96px;border-radius:18px;background:linear-gradient(90deg,var(--card),var(--soft),var(--card));background-size:200% 100%;animation:sh 1.3s infinite;border:1px solid var(--line)}
+@keyframes sh{to{background-position:-200% 0}}
+.note{margin-top:18px;font-size:13px;color:var(--mut)}
+
+.modal{position:fixed;inset:0;background:#0a140f99;display:flex;align-items:flex-start;justify-content:center;padding:60px 16px;z-index:40;overflow:auto}
+.mbox{background:var(--card);border:1px solid var(--line);border-radius:18px;width:100%;max-width:520px;overflow:hidden}
+.mh{padding:16px 20px;border-bottom:1px solid var(--line);font-weight:600;font-size:17px;color:var(--green2)}
+.mb{padding:18px 20px;display:grid;gap:14px}
+.mf{padding:14px 20px;border-top:1px solid var(--line);display:flex;gap:10px}
+.fg label{display:block;font-size:14px;color:var(--mut);margin-bottom:5px}
+.fg input,.fg textarea{width:100%;min-height:44px;font-size:16px;padding:8px 12px;border:1px solid var(--line);border-radius:10px;background:var(--soft)}
+.fg textarea{min-height:70px;resize:vertical}
+.fg input.ltr{direction:ltr;text-align:left}
+.err{color:var(--red);font-size:14px}
+#toast{position:fixed;bottom:22px;left:50%;transform:translate(-50%,20px);background:var(--green);color:#fff;padding:10px 18px;border-radius:12px;font-size:14px;opacity:0;pointer-events:none;transition:.25s;z-index:60}
+#toast.on{opacity:1;transform:translate(-50%,0)}
+
+footer{border-top:1px solid var(--line);margin-top:10px}
+.f-in{max-width:1100px;margin:0 auto;padding:22px max(4vw,16px) 30px;display:flex;flex-wrap:wrap;align-items:center;gap:14px 26px;color:var(--mut);font-size:14px}
+.f-in img{height:34px;width:auto}
+.f-in .grp{display:flex;flex-direction:column;padding-inline-start:20px;border-inline-start:2px solid var(--gold)}
+.f-in b{color:var(--ink);font-weight:500}
+.lg-d{display:none}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .lg-l{display:none}:root:not([data-theme=light]) .lg-d{display:block}}
+:root[data-theme=dark] .lg-l{display:none}:root[data-theme=dark] .lg-d{display:block}
+
+@media (max-width:640px){
+  .logo{height:40px}
+  .tbtn span{display:none}
+  .hero{margin-top:22px}
+  .prog{width:100%}
+  .sys{grid-template-columns:auto minmax(0,1fr);padding:16px}
+  .ico{width:52px;height:52px}.ico svg{width:28px;height:28px}
+  .acts{grid-column:1/-1;justify-content:stretch}
+  .acts .btn.pri,.acts .chk{flex:1}
+  .f-in .grp{padding-inline-start:12px}
+}
+@media (prefers-reduced-motion:reduce){.ring .fg,.skel{transition:none;animation:none}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-bank" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M4 12 16 5l12 7z"/><path d="M7 13v10M12.5 13v10M19.5 13v10M25 13v10"/><path d="M4 27h24M5.5 24h21"/></symbol>
+  <symbol id="i-build" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M6 27V9l10-4v22"/><path d="M16 12h10v15"/><path d="M10 11h2M10 16h2M10 21h2M20 17h2M20 22h2"/><path d="M3 27h26"/></symbol>
+  <symbol id="i-crane" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M9 27V6"/><path d="M4 9h24l-19-3"/><path d="M24 9v6"/><rect x="21.5" y="15" width="5" height="4" rx="1"/><path d="M5 27h12M6 9l3 4 3-4"/></symbol>
+  <symbol id="i-pay" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M8 4h16v24l-3-2-2.5 2-2.5-2-2.5 2-2.5-2L8 28z"/><path d="M12 10h8M12 15h8M12 20h5"/></symbol>
+  <symbol id="i-grid" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="5" y="5" width="9" height="9" rx="2"/><rect x="18" y="5" width="9" height="9" rx="2"/><rect x="5" y="18" width="9" height="9" rx="2"/><rect x="18" y="18" width="9" height="9" rx="2"/></symbol>
+  <symbol id="i-ext" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3h4v4M13 3 7.5 8.5"/><path d="M11 9.5V13H3V5h3.5"/></symbol>
+  <symbol id="i-chk" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m3.5 8.5 3 3 6-7"/></symbol>
+  <symbol id="i-up" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m4 10 4-4 4 4"/></symbol>
+  <symbol id="i-down" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m4 6 4 4 4-4"/></symbol>
+  <symbol id="i-edit" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10.5 3 13 5.5 6 12.5H3.5V10z"/></symbol>
+  <symbol id="i-del" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4.5h10M6.5 4.5V3h3v1.5M4.5 4.5l.7 8.5h5.6l.7-8.5"/></symbol>
+  <symbol id="i-moon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M16.5 12.5A7 7 0 0 1 7.5 3.5a7 7 0 1 0 9 9z"/></symbol>
+  <symbol id="i-sun" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="10" cy="10" r="3.6"/><path d="M10 1.8v2M10 16.2v2M1.8 10h2M16.2 10h2M4.2 4.2l1.4 1.4M14.4 14.4l1.4 1.4M4.2 15.8l1.4-1.4M14.4 5.6l1.4-1.4"/></symbol>
+</svg>
+
+<header class="top">
+  <img class="stamp" src="stamp-gold.png" alt="">
+  <div class="top-in">
+    <div class="bar">
+      <img class="logo" src="logo-light.png" alt="بنار Banar">
+      <span class="sp"></span>
+      <button class="tbtn" id="themeBtn" type="button"><svg><use href="#i-moon"/></svg><span>الوضع الليلي</span></button>
+    </div>
+    <div class="hero">
+      <div class="hello">
+        <div class="g" id="greet">مرحباً</div>
+        <h1>متابعة اليوم</h1>
+        <div class="d" id="today"></div>
+      </div>
+      <div class="prog" aria-live="polite">
+        <svg class="ring" viewBox="0 0 66 66"><circle class="bg" cx="33" cy="33" r="28"/><circle class="fg" id="ringFg" cx="33" cy="33" r="28" stroke-dasharray="175.9" stroke-dashoffset="175.9" transform="rotate(-90 33 33)"/></svg>
+        <div><div class="t">تمت مراجعته اليوم</div><div class="v" id="progV">—</div></div>
+      </div>
+    </div>
+  </div>
+</header>
+
+<main>
+  <div class="sec-h">
+    <h2>الأنظمة</h2><span class="hint">بالترتيب المقترح للمراجعة اليومية</span>
+    <span class="sp"></span>
+    <button class="btn sm" id="addBtn" hidden>+ إضافة نظام</button>
+  </div>
+  <div class="list" id="list"><div class="skel"></div><div class="skel"></div><div class="skel"></div></div>
+  <div class="note" id="note"></div>
+</main>
+
+<footer>
+  <div class="f-in">
+    <img class="lg-l" src="logo-green.png" alt="بنار"><img class="lg-d" src="logo-light.png" alt="">
+    <div class="grp"><b>شركة بنار القابضة</b><span>الرياض - حي العليا - شارع الأمير عبدالعزيز بن مساعد بن جلوي</span></div>
+    <div class="grp"><b class="num">info@banar.sa</b></div>
+  </div>
+</footer>
+
+<div class="modal" id="modal" hidden><div class="mbox" id="mbox"></div></div>
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const safeUrl=u=>/^(https:\/\/|\/(?!\/))/i.test(String(u||"").trim())?String(u).trim():"";
+const rid=()=>Math.random().toString(36).slice(2,10);
+const AR=["","أولاً","ثانياً","ثالثاً","رابعاً","خامساً","سادساً","سابعاً","ثامناً","تاسعاً","عاشراً"];
+const ICONS={bank:"i-bank",build:"i-build",crane:"i-crane",pay:"i-pay",grid:"i-grid"};
+const FALLBACK=[
+ {id:"banks",order:1,name:"موقف البنوك",desc:"أرصدة البنوك اليومية والصافي بعد الالتزامات",url:"/banks/",icon:"bank"},
+ {id:"waja",order:2,name:"مشاريع وجا",desc:"نظام مشاريع وجا: المستخلصات والمصروفات وموقف كل مشروع",url:"/waja/",icon:"build"},
+ {id:"jasara",order:3,name:"مشاريع جسارة",desc:"نظام مشاريع جسارة: المستخلصات والمصروفات وموقف كل مشروع",url:"/jasara/",icon:"crane"},
+ {id:"expenses",order:4,name:"سداد المصروفات اليومية",desc:"طلبات سداد المصروفات اليومية ومتابعة ما تم سداده",url:"/expenses/",icon:"pay"}];
+
+const S={db:null,uid:null,owner:false,systems:null,checks:[],loaded:false,usingFallback:false};
+
+let tT;function toast(m){const t=$("#toast");t.textContent=m;t.className="on";clearTimeout(tT);tT=setTimeout(()=>t.className="",2400);}
+
+/* theme */
+const root=document.documentElement;
+function curTheme(){const a=root.dataset.theme;if(a==="dark"||a==="light")return a;return matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";}
+function paintThemeBtn(){const d=curTheme()==="dark";$("#themeBtn").innerHTML=`<svg><use href="#${d?"i-sun":"i-moon"}"/></svg><span>${d?"الوضع النهاري":"الوضع الليلي"}</span>`;}
+try{const t=localStorage.getItem("banar-theme");if(t==="dark"||t==="light")root.dataset.theme=t;}catch{}
+$("#themeBtn").onclick=()=>{const n=curTheme()==="dark"?"light":"dark";root.dataset.theme=n;try{localStorage.setItem("banar-theme",n);}catch{}paintThemeBtn();};
+matchMedia("(prefers-color-scheme: dark)").addEventListener("change",paintThemeBtn);
+new MutationObserver(paintThemeBtn).observe(root,{attributes:true,attributeFilter:["data-theme"]});
+paintThemeBtn();
+
+/* date */
+const now=new Date();
+const todayKey=(()=>{try{return now.toLocaleDateString("en-CA",{timeZone:"Asia/Riyadh"});}catch{return now.toISOString().slice(0,10);}})();
+const hr=Number((()=>{try{return now.toLocaleString("en-US",{timeZone:"Asia/Riyadh",hour:"numeric",hour12:false});}catch{return now.getHours();}})());
+$("#greet").textContent=hr<12?"صباح الخير":"مساء الخير";
+(()=>{let g="",h="";try{g=now.toLocaleDateString("ar-SA-u-ca-gregory-nu-latn",{timeZone:"Asia/Riyadh",weekday:"long",day:"numeric",month:"long",year:"numeric"});}catch{}
+try{h=now.toLocaleDateString("ar-SA-u-ca-islamic-umalqura-nu-latn",{timeZone:"Asia/Riyadh",day:"numeric",month:"long",year:"numeric"});}catch{}
+$("#today").textContent=g+(h?"  ·  "+h:"");})();
+
+/* render */
+function sorted(){return [...(S.systems||[])].sort((a,b)=>(a.order||0)-(b.order||0));}
+function renderProg(){
+  const list=sorted(),n=list.length,d=list.filter(s=>S.checks.includes(s.id)).length;
+  $("#progV").innerHTML=n?`<span class="num">${d} / ${n}</span>`:"—";
+  const C=175.9;$("#ringFg").setAttribute("stroke-dashoffset",n?String(C-C*d/n):String(C));
+}
+function render(){
+  if(!S.systems)return;
+  const list=sorted(),el=$("#list");
+  $("#addBtn").hidden=!S.owner||S.usingFallback;
+  if(!list.length){el.innerHTML=`<div class="empty">لا توجد أنظمة بعد${S.owner?" — أضف أول نظام من زر «إضافة نظام».":"."}</div>`;renderProg();return;}
+  el.innerHTML=list.map((s,i)=>{
+    const url=safeUrl(s.url),done=S.checks.includes(s.id),ic=ICONS[s.icon]||"i-grid";
+    return `<article class="sys${done?" done":""}">
+      <div class="ico"><svg><use href="#${ic}"/></svg><span class="ord">${i+1}</span></div>
+      <div><h3>${esc(s.name)}</h3>${s.desc?`<p>${esc(s.desc)}</p>`:""}</div>
+      <div class="acts">
+        ${S.db&&S.uid?`<button class="chk${done?" on":""}" data-chk="${esc(s.id)}" type="button" aria-pressed="${done}"><span class="box"><svg><use href="#i-chk"/></svg></span>${done?"تمت المراجعة":"تمت مراجعته؟"}</button>`:""}
+        ${url?`<a class="btn pri" href="${esc(url)}" >فتح النظام <svg><use href="#i-ext"/></svg></a>`:""}
+        ${S.owner&&!S.usingFallback?`<div class="own">
+          <button class="ib" data-mv="-1" data-id="${esc(s.id)}" title="أعلى" ${i===0?"disabled":""}><svg><use href="#i-up"/></svg></button>
+          <button class="ib" data-mv="1" data-id="${esc(s.id)}" title="أسفل" ${i===list.length-1?"disabled":""}><svg><use href="#i-down"/></svg></button>
+          <button class="ib" data-ed="${esc(s.id)}" title="تعديل"><svg><use href="#i-edit"/></svg></button>
+          <button class="ib del" data-dl="${esc(s.id)}" title="حذف"><svg><use href="#i-del"/></svg></button></div>`:""}
+      </div></article>`;}).join("");
+  renderProg();
+}
+$("#list").addEventListener("click",async e=>{
+  const b=e.target.closest("button");if(!b)return;
+  if(b.dataset.chk){toggleCheck(b.dataset.chk);return;}
+  if(b.dataset.mv){move(b.dataset.id,Number(b.dataset.mv));return;}
+  if(b.dataset.ed){openEditor(S.systems.find(x=>x.id===b.dataset.ed));return;}
+  if(b.dataset.dl){
+    if(!b.dataset.armed){b.dataset.armed="1";b.style.width="auto";b.style.padding="0 8px";b.textContent="تأكيد؟";setTimeout(()=>{if(b.isConnected)render();},3000);return;}
+    try{await S.db.doc("systems/"+b.dataset.dl).delete();toast("تم حذف النظام");}catch{toast("تعذّر الحذف");}
+  }
+});
+
+/* checks (per person, per day) */
+let chkBusy=Promise.resolve();
+function toggleCheck(id){
+  S.checks=S.checks.includes(id)?S.checks.filter(x=>x!==id):[...S.checks,id];
+  render();
+  const ids=[...S.checks];
+  chkBusy=chkBusy.then(()=>S.db.collection("data/users/"+S.uid).doc("checks-"+todayKey).set({date:todayKey,ids})).catch(()=>toast("تعذّر حفظ المراجعة"));
+}
+
+/* owner: order + editor */
+async function move(id,dir){
+  const list=sorted(),i=list.findIndex(x=>x.id===id),j=i+dir;if(i<0||!list[j])return;
+  [list[i],list[j]]=[list[j],list[i]];
+  try{for(let k=0;k<list.length;k++){if(list[k].order!==k+1)await S.db.doc("systems/"+list[k].id).update({order:k+1});}}catch{toast("تعذّر تغيير الترتيب");}
+}
+function openEditor(s){
+  const isNew=!s;s=s||{name:"",desc:"",url:"",icon:"grid"};
+  $("#mbox").innerHTML=`<div class="mh">${isNew?"إضافة نظام":"تعديل النظام"}</div>
+  <form class="mb" id="edF">
+    <div class="fg"><label for="fN">اسم النظام</label><input id="fN" required value="${esc(s.name)}" placeholder="مثال: الموارد البشرية"></div>
+    <div class="fg"><label for="fD">وصف قصير</label><textarea id="fD" placeholder="ماذا يتابع المدير في هذا النظام؟">${esc(s.desc)}</textarea></div>
+    <div class="fg"><label for="fU">رابط النظام</label><input id="fU" class="ltr" required value="${esc(s.url)}" placeholder="/banks/ أو https://..."></div>
+    <div class="err" id="fE" hidden></div>
+  </form>
+  <div class="mf"><button class="btn pri" id="fS" type="button">حفظ</button><button class="btn" id="fC" type="button">إلغاء</button></div>`;
+  $("#modal").hidden=false;$("#fN").focus();
+  const close=()=>{$("#modal").hidden=true;$("#mbox").innerHTML="";};
+  $("#fC").onclick=close;
+  const save=async()=>{
+    const name=$("#fN").value.trim(),desc=$("#fD").value.trim(),url=$("#fU").value.trim();
+    if(!name||!safeUrl(url)){const e=$("#fE");e.hidden=false;e.textContent="اكتب اسم النظام ورابطاً يبدأ بـ https:// أو /";return;}
+    try{
+      if(isNew){const id=rid();const order=Math.max(0,...(S.systems||[]).map(x=>x.order||0))+1;const icon=/سداد|مصروف|دفع/.test(name)?"pay":/بنك|بنوك|رصيد|أرصدة/.test(name)?"bank":/مشاريع|مشروع/.test(name)?"build":"grid";await S.db.doc("systems/"+id).set({id,order,name,desc,url,icon});}
+      else await S.db.doc("systems/"+s.id).update({name,desc,url});
+      close();toast("تم الحفظ");
+    }catch{const e=$("#fE");e.hidden=false;e.textContent="تعذّر الحفظ، حاول مرة أخرى";}
+  };
+  $("#fS").onclick=save;$("#edF").onsubmit=e=>{e.preventDefault();save();};
+}
+$("#addBtn").onclick=()=>openEditor(null);
+$("#modal").onclick=e=>{if(e.target.id==="modal"){$("#modal").hidden=true;$("#mbox").innerHTML="";}};
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("#modal").hidden){$("#modal").hidden=true;$("#mbox").innerHTML="";}});
+
+function useFallback(msg){S.usingFallback=true;S.systems=FALLBACK;render();$("#note").textContent=msg;}
+
+/* boot */
+(async()=>{
+  const t=setTimeout(()=>{if(!S.loaded)useFallback("يتم عرض الأنظمة الأساسية؛ لم يتم الاتصال بالبيانات بعد.");},10000);
+  let db=null,user=null;
+  try{[db,user]=await Promise.all([claude.use("db"),claude.use("user")]);}catch{}
+  if(!db){clearTimeout(t);useFallback("سجّل الدخول لحفظ ما تمت مراجعته اليوم.");return;}
+  S.db=db;
+  try{S.owner=user?!!(await user.isOwner()):false;}catch{}
+  try{S.uid=user?await user.id():null;}catch{}
+  db.collection("systems").orderBy("order").onSnapshot(snap=>{
+    clearTimeout(t);S.loaded=true;S.usingFallback=false;$("#note").textContent="";
+    S.systems=snap.docs.map(d=>d.data()).filter(x=>x&&x.id&&x.name);
+    render();
+  },()=>{clearTimeout(t);useFallback("تعذّر تحميل القائمة؛ يتم عرض الأنظمة الأساسية.");});
+  if(S.uid){
+    const apply=d=>{let v=null;try{v=d&&typeof d.data==="function"?d.data():null;}catch{}S.checks=Array.isArray(v&&v.ids)?v.ids.map(String):[];render();};
+    const ref=db.collection("data/users/"+S.uid).doc("checks-"+todayKey);
+    try{if(typeof ref.onSnapshot==="function")ref.onSnapshot(apply,()=>{});else ref.get().then(apply).catch(()=>{});}catch{}
+  }
+})();
+}
+</script>
+</body>
+</html>
