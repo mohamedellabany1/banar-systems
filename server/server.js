@@ -205,7 +205,7 @@ async function serveStatic(req, res, urlPath) {
     res.writeHead(200, {
       "Content-Type": TYPES[ext] || "application/octet-stream",
       "Content-Length": st.size,
-      "Cache-Control": ext === ".html" || file.endsWith("claude-shim.js") ? "no-cache" : "public, max-age=3600",
+      "Cache-Control": ext === ".html" || ext === ".js" ? "no-cache" : "public, max-age=3600",
       "X-Content-Type-Options": "nosniff"
     });
     if (req.method === "HEAD") return res.end();
@@ -225,7 +225,13 @@ async function handle(req, res) {
   const user = readToken(req);
   const ip = (req.headers["x-forwarded-for"] || req.socket.remoteAddress || "").split(",")[0].trim();
 
-  if (p === "/healthz") return send(res, 200, { ok: true });
+  if (p === "/healthz") return send(res, 200, { ok: true, version: 3 });
+
+  /* صفحات قديمة محفوظة في المتصفح (نسخة Firebase): امسح الكاش وأعد التحميل */
+  if (p === "/firebase-config.js") {
+    res.writeHead(200, { "Content-Type": "text/javascript; charset=utf-8", "Cache-Control": "no-store", "Clear-Site-Data": '"cache"' });
+    return res.end('try{if(!sessionStorage.getItem("bnr-v3")){sessionStorage.setItem("bnr-v3","1");location.replace(location.pathname+"?v3="+Date.now());}}catch(e){}');
+  }
 
   /* auth */
   if (p === "/api/login" && req.method === "POST") {
