@@ -1,6 +1,6 @@
-data/
-original/
-.github/
 .git/
+.github/
+original/
+.runtime/
 *.zip
 README.md
