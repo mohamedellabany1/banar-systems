@@ -1,7 +1,7 @@
 {"id": "8hgazu3r", "data": {"desc": "", "icon": "grid", "id": "8hgazu3r", "name": "متابعة عقود الضيافة", "order": 2, "url": "/hospitality/"}}
 {"id": "banks", "data": {"desc": "أرصدة البنوك اليومية والصافي بعد الالتزامات", "icon": "bank", "id": "banks", "name": "موقف البنوك", "order": 1, "url": "/banks/"}}
 {"id": "expenses", "data": {"desc": "طلبات سداد المصروفات اليومية ومتابعة ما تم سداده", "icon": "pay", "id": "expenses", "name": "سداد المصروفات اليومية", "order": 6, "url": "/expenses/"}}
-{"id": "jasara", "data": {"desc": "نظام مشاريع جسارة: المستخلصات والمصروفات وموقف كل مشروع", "icon": "crane", "id": "jasara", "name": "مشاريع جسارة", "order": 4, "url": "/jasara/"}}
+{"id": "jasara", "data": {"desc": "نظام مشاريع جسارة: المستخلصات والمصروفات وموقف كل مشروع", "icon": "crane", "id": "jasara", "name": "مشاريع جسارة", "order": 5, "url": "/jasara/"}}
 {"id": "nj7ukevt", "data": {"desc": "مؤسسة عبد العزيز بن سليمان للمقاولات — متابعة المستحقات والتحويلات ·", "icon": "pay", "id": "nj7ukevt", "name": "دفعات المقاول عبد العزيز في المشاريع", "order": 7, "url": "/contractor/#summary"}}
-{"id": "waja", "data": {"desc": "نظام مشاريع وجا: المستخلصات والمصروفات وموقف كل مشروع", "icon": "build", "id": "waja", "name": "مشاريع وجا", "order": 3, "url": "/waja/"}}
-{"id": "ysezom1s", "data": {"desc": "اجمالي تكاليف وايرادات المشروع", "icon": "build", "id": "ysezom1s", "name": "مشروع أرامكو", "order": 5, "url": "/aramco/#purchases"}}
+{"id": "waja", "data": {"desc": "نظام مشاريع وجا: المستخلصات والمصروفات وموقف كل مشروع", "icon": "build", "id": "waja", "name": "مشاريع وجا", "order": 4, "url": "/waja/"}}
+{"id": "ysezom1s", "data": {"desc": "اجمالي تكاليف وايرادات المشروع", "icon": "build", "id": "ysezom1s", "name": "مشروع أرامكو", "order": 3, "url": "/aramco/#purchases"}}
