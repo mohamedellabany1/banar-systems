@@ -3,3 +3,4 @@ banar-data/
 *.zip
 node_modules/
 .DS_Store
+dist/

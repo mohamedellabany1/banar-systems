@@ -1,0 +1,658 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>مشروع ملعب أرامكو</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap">
+<style>
+/* Layout: one column console — header, KPI strip, tabbed views (overview, POs, payments, purchases, expenses) */
+:root {
+  --bg: #F7F6FC; --surface: #FFFFFF; --surface-2: #F1EFFD; --line: #E4E0F6;
+  --ink: #1C1838; --muted: #6A6585; --brand: #5E46FE; --brand-deep: #2A1F8F; --brand-soft: #DDD7FF;
+  --teal: #2FB8B8; --good: #1E8A5A; --good-bg: #E3F5EC; --warn: #9A5B00; --warn-bg: #FFF1D6; --bad: #B5361C; --bad-bg: #FBE6E0;
+  --on-brand: #FFFFFF; --hero-bg: #2A1F8F; --hero-fg: #FFFFFF; --hero-sub: #C9C1FF;
+  --font: "IBM Plex Sans Arabic", "Segoe UI", Tahoma, sans-serif;
+  --radius: 10px;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #12101F; --surface: #1B1830; --surface-2: #24203D; --line: #322D52;
+  --ink: #ECEAF8; --muted: #A39EC2; --brand: #8C7BFF; --brand-deep: #B9AEFF; --brand-soft: #3A3370;
+  --teal: #55D8D8; --good: #5FD39C; --good-bg: #173A2A; --warn: #F2C36B; --warn-bg: #3B2E12; --bad: #F08A70; --bad-bg: #3D1E17;
+  --on-brand: #FFFFFF; --hero-bg: #3A2FB0; --hero-fg: #FFFFFF; --hero-sub: #D6D0FF; color-scheme: dark; } }
+:root[data-theme="dark"] {
+  --bg: #12101F; --surface: #1B1830; --surface-2: #24203D; --line: #322D52;
+  --ink: #ECEAF8; --muted: #A39EC2; --brand: #8C7BFF; --brand-deep: #B9AEFF; --brand-soft: #3A3370;
+  --teal: #55D8D8; --good: #5FD39C; --good-bg: #173A2A; --warn: #F2C36B; --warn-bg: #3B2E12; --bad: #F08A70; --bad-bg: #3D1E17;
+  --on-brand: #FFFFFF; --hero-bg: #3A2FB0; --hero-fg: #FFFFFF; --hero-sub: #D6D0FF; color-scheme: dark; }
+
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+[data-view] { width: 100%; min-width: 0; }
+[data-view] > * { min-width: 0; }
+.wrap > * { min-width: 0; }
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 10; background: var(--bg); }
+.ro { display: inline-flex; align-items: center; gap: 6px; font-size: .8rem; font-weight: 600; color: var(--muted); background: var(--surface-2); border-radius: 99px; padding: 3px 11px; }
+body { background: var(--bg); color: var(--ink); font-family: var(--font); font-size: 14.5px; line-height: 1.55; }
+.wrap { max-width: 1180px; margin: 0 auto; padding-block: 20px 48px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); display: flex; flex-direction: column; gap: 18px; }
+.num, td.n, .kpi b { font-variant-numeric: tabular-nums; }
+.ltr { direction: ltr; unicode-bidi: isolate; }
+
+header.top { display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; }
+header.top h1 { margin: 0; font-size: 1.55rem; font-weight: 700; color: var(--brand-deep); text-wrap: balance; }
+header.top p { margin: 2px 0 0; color: var(--muted); font-size: .9rem; }
+.logo { height: 40px; width: auto; }
+.logo-wrap { background: #fff; border-radius: 8px; padding: 6px 10px; display: inline-flex; }
+
+nav.tabs { display: flex; gap: 4px; overflow-x: auto; border-bottom: 1px solid var(--line); position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5; background: var(--bg); scrollbar-width: none; }
+nav.tabs::-webkit-scrollbar { display: none; }
+nav.tabs a { padding: 9px 14px; color: var(--muted); text-decoration: none; font-weight: 600; border-bottom: 2.5px solid transparent; white-space: nowrap; }
+nav.tabs a[aria-current="page"] { color: var(--brand); border-color: var(--brand); }
+nav.tabs a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
+
+.banner { padding: 10px 14px; border-radius: var(--radius); background: var(--warn-bg); color: var(--warn); font-size: .9rem; }
+
+.kpis { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px; }
+.kpi { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 14px 16px; display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.kpi span { color: var(--muted); font-size: .84rem; }
+.kpi b { font-size: 1.35rem; font-weight: 700; direction: ltr; text-align: right; color: var(--ink); }
+.kpi small { color: var(--muted); font-size: .8rem; }
+.kpi.hero { background: var(--hero-bg); border-color: var(--hero-bg); }
+.kpi.hero span, .kpi.hero small { color: var(--hero-sub); }
+.kpi.hero b { color: var(--hero-fg); font-size: 1.6rem; }
+.kpi.profit b { color: var(--good); }
+
+section.card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 16px 18px; display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+section.card h2 { margin: 0; font-size: 1.05rem; font-weight: 700; color: var(--brand-deep); }
+section.card h2 small { font-weight: 400; color: var(--muted); font-size: .82rem; margin-inline-start: 8px; }
+.grid2 { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr); gap: 18px; }
+
+.scroll { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; }
+th { text-align: right; font-size: .8rem; color: var(--muted); font-weight: 600; padding: 8px 10px; border-bottom: 1px solid var(--line); white-space: nowrap; background: var(--surface-2); }
+td { padding: 8px 10px; border-bottom: 1px solid var(--line); vertical-align: middle; }
+td.n { direction: ltr; text-align: right; white-space: nowrap; }
+th.n { text-align: right; }
+tr.total td { font-weight: 700; background: var(--surface-2); border-bottom: none; }
+tbody tr:hover td { background: color-mix(in srgb, var(--surface-2) 55%, transparent); }
+
+.bridge td { padding: 7px 8px; }
+.bridge td.op { width: 22px; color: var(--muted); font-weight: 700; text-align: center; }
+.bridge tr.sub td { font-weight: 700; color: var(--brand-deep); }
+.bridge tr.end td { font-weight: 700; color: var(--good); background: var(--good-bg); }
+.note { color: var(--muted); font-size: .82rem; margin: 0; }
+
+.pill { display: inline-block; padding: 1px 9px; border-radius: 99px; font-size: .78rem; font-weight: 600; white-space: nowrap; }
+.pill.good { background: var(--good-bg); color: var(--good); }
+.pill.warn { background: var(--warn-bg); color: var(--warn); }
+.pill.bad { background: var(--bad-bg); color: var(--bad); }
+.pill.info { background: var(--surface-2); color: var(--brand); }
+
+.meter { height: 6px; background: var(--surface-2); border-radius: 4px; overflow: hidden; min-width: 70px; }
+.meter i { display: block; height: 100%; background: var(--brand); border-radius: 4px; }
+
+.cashbar { display: flex; flex-direction: column; gap: 6px; }
+.cashbar .track { height: 12px; background: var(--surface-2); border-radius: 6px; overflow: hidden; display: flex; }
+.cashbar .track i { background: var(--brand); }
+.cashbar .legend { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px; font-size: .82rem; color: var(--muted); }
+.cashbar .legend b { color: var(--ink); }
+
+.chart svg { width: 100%; height: auto; display: block; }
+
+/* forms */
+form.entry { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px 12px; align-items: end; background: var(--surface-2); border-radius: var(--radius); padding: 14px; }
+form.entry label { display: flex; flex-direction: column; gap: 4px; font-size: .8rem; color: var(--muted); font-weight: 600; min-width: 0; }
+form.entry input, form.entry select { font: inherit; font-size: .92rem; color: var(--ink); background: var(--surface); border: 1px solid var(--line); border-radius: 7px; padding: 7px 9px; width: 100%; min-width: 0; }
+form.entry input[type="number"] { direction: ltr; text-align: right; }
+form.entry .actions { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+form.entry h3 { grid-column: 1 / -1; margin: 0; font-size: .95rem; color: var(--brand-deep); }
+.hint { grid-column: 1 / -1; font-size: .8rem; color: var(--muted); margin: 0; }
+button { font: inherit; font-weight: 600; font-size: .88rem; border-radius: 7px; padding: 7px 14px; cursor: pointer; border: 1px solid transparent; }
+button.primary { background: var(--brand); color: var(--on-brand); }
+button.ghost { background: transparent; color: var(--muted); border-color: var(--line); }
+button.link { background: none; border: none; padding: 2px 6px; color: var(--brand); font-size: .82rem; }
+button.link.danger { color: var(--bad); }
+button[disabled] { opacity: .55; cursor: default; }
+.status { font-size: .84rem; color: var(--good); min-height: 1.2em; }
+.status.err { color: var(--bad); }
+.toolbar { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; justify-content: space-between; }
+.toolbar select { font: inherit; padding: 6px 9px; border-radius: 7px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); }
+.empty { padding: 22px; text-align: center; color: var(--muted); border: 1px dashed var(--line); border-radius: var(--radius); }
+
+footer { color: var(--muted); font-size: .8rem; display: flex; justify-content: space-between; gap: 8px; flex-wrap: wrap; border-top: 1px solid var(--line); padding-top: 12px; }
+
+@media (max-width: 980px) { .kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); } .kpi.hero { grid-column: 1 / -1; } .grid2 { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 640px) {
+  body { font-size: 15px; }
+  .wrap { gap: 14px; padding-block: 12px 32px; }
+  header.top { flex-direction: row-reverse; justify-content: flex-end; align-items: flex-start; }
+  header.top h1 { font-size: 1.3rem; }
+  header.top p { font-size: .8rem; }
+  .logo { height: 30px; } .logo-wrap { padding: 4px 7px; }
+  .kpis { gap: 8px; }
+  .kpi { padding: 11px 12px; }
+  .kpi b { font-size: 1.12rem; }
+  .kpi.hero b { font-size: 1.5rem; }
+  .kpi small { font-size: .74rem; }
+  nav.tabs a { padding: 10px 11px; font-size: .9rem; }
+  section.card { padding: 13px 12px; border-radius: 12px; }
+  section.card h2 small { display: block; margin: 2px 0 0; }
+  .bridge td, #cash td { padding: 7px 4px; font-size: .9rem; }
+  /* tables become stacked cards */
+  table.rt thead { display: none; }
+  table.rt, table.rt tbody { display: block; }
+  table.rt tr { display: block; border: 1px solid var(--line); border-radius: 10px; padding: 4px 12px 6px; margin-bottom: 10px; background: var(--surface); }
+  table.rt tr.total { background: var(--surface-2); }
+  table.rt td { display: flex; justify-content: space-between; align-items: center; gap: 12px; border: none; padding: 5px 0; direction: rtl; text-align: left; white-space: normal; background: none !important; }
+  table.rt td::before { content: attr(data-label); color: var(--muted); font-size: .8rem; font-weight: 600; text-align: right; flex: none; max-width: 55%; }
+  table.rt td:first-child { font-size: 1.02rem; font-weight: 700; border-bottom: 1px solid var(--line); padding: 7px 0 8px; margin-bottom: 3px; }
+  table.rt td:first-child::before, table.rt td[data-label=""]::before { content: none; }
+  table.rt td:empty { display: none; }
+  table.rt td.empty { display: block; text-align: center; }
+  table.rt td .meter { min-width: 90px; }
+  .scroll:has(> table.rt) { overflow: visible; }
+  form.entry { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); padding: 12px; }
+  form.entry label:has(input[type="text"]) { grid-column: 1 / -1; }
+  form.entry .actions { grid-column: 1 / -1; }
+  form.entry .actions button.primary { flex: 1; padding: 10px; }
+  form.entry input, form.entry select { font-size: 16px; padding: 9px 10px; }
+  .toolbar { flex-direction: column; align-items: stretch; }
+  footer { font-size: .74rem; }
+}
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+
+<div class="wrap" dir="rtl" lang="ar">
+  <header class="top">
+    <div>
+      <h1>مشروع ملعب أرامكو</h1>
+      <p>متابعة التكلفة والتحصيل والربح · <span id="asof"></span></p>
+      <span class="ro" id="ro-top" hidden>عرض فقط · التعديل متاح للمحرر</span>
+    </div>
+    <span class="logo-wrap"><img class="logo" src="data:image/png;base64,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" alt="DIT Information Technology"></span>
+  </header>
+
+  <div class="banner" id="banner" hidden></div>
+
+  <div class="kpis" id="kpis">
+    <div class="kpi hero"><span>صافي الربح المتوقع</span><b id="k-profit">—</b><small id="k-profit-s">بعد الضريبة والمصاريف واكتمال التوريد</small></div>
+    <div class="kpi"><span>قيمة أوامر الشراء</span><b id="k-value">—</b><small id="k-value-s"></small></div>
+    <div class="kpi"><span>التكلفة حتى الآن</span><b id="k-cost">—</b><small id="k-cost-s"></small></div>
+    <div class="kpi"><span>المحصّل</span><b id="k-coll">—</b><small id="k-coll-s"></small></div>
+    <div class="kpi"><span>المبلغ المنتظر تحصيله</span><b id="k-rem">—</b><small id="k-rem-s"></small></div>
+  </div>
+
+  <nav class="tabs" aria-label="أقسام النظام">
+    <a href="#overview" data-tab="overview">نظرة عامة</a>
+    <a href="#pos" data-tab="pos">أوامر الشراء</a>
+    <a href="#payments" data-tab="payments">الدفعات المحصّلة</a>
+    <a href="#purchases" data-tab="purchases">المشتريات</a>
+    <a href="#expenses" data-tab="expenses">المصاريف الأخرى</a>
+  </nav>
+
+  <!-- OVERVIEW -->
+  <div data-view="overview" class="wrap" style="padding:0;gap:18px">
+    <div class="grid2">
+      <section class="card">
+        <h2>حساب صافي الربح <small>جميع المبالغ بالريال السعودي وشاملة الضريبة</small></h2>
+        <table class="bridge"><tbody id="bridge"></tbody></table>
+        <p class="note" id="bridge-note"></p>
+      </section>
+      <section class="card">
+        <h2>التحصيل والتدفق النقدي</h2>
+        <div class="cashbar">
+          <div class="track" id="coll-track"><i style="width:0"></i></div>
+          <div class="legend"><span>المحصّل <b id="c-coll" class="ltr">—</b></span><span>المتبقي <b id="c-rem" class="ltr">—</b></span></div>
+        </div>
+        <table><tbody id="cash"></tbody></table>
+        <p class="note" id="cash-note"></p>
+      </section>
+    </div>
+
+    <section class="card">
+      <h2>حالة أوامر الشراء <small>الأقساط شهرية حتى نهاية العقد · المستحق محسوب حتى الشهر الحالي</small></h2>
+      <div class="scroll"><table class="rt">
+        <thead><tr><th>أمر الشراء</th><th>التاريخ</th><th class="n">القيمة</th><th class="n">الأقساط</th><th class="n">القسط الشهري</th><th class="n">المستحق حتى الآن</th><th class="n">المحصّل</th><th class="n">مستحق غير محصّل</th><th class="n">المتبقي من القيمة</th><th>التحصيل</th><th>التوريد</th></tr></thead>
+        <tbody id="po-status"></tbody>
+      </table></div>
+    </section>
+
+    <section class="card chart">
+      <h2 id="chart-title">الأقساط الشهرية المتوقعة</h2>
+      <div id="chart"></div>
+      <p class="note">كل عمود هو مجموع أقساط أوامر الشراء في ذلك الشهر. الأعمدة الداكنة شهور مضت أو الشهر الحالي، والفاتحة شهور قادمة.</p>
+    </section>
+  </div>
+
+  <!-- POS -->
+  <div data-view="pos" class="wrap" style="padding:0;gap:18px" hidden>
+    <section class="card">
+      <h2>أوامر الشراء</h2>
+      <form class="entry" id="f-pos" data-col="pos" autocomplete="off"></form>
+      <div class="scroll"><table class="rt">
+        <thead><tr><th>أمر الشراء</th><th>تاريخ الإصدار</th><th class="n">القيمة (شاملة الضريبة)</th><th class="n">الأقساط</th><th class="n">القسط الشهري</th><th class="n">تكلفة المشتريات</th><th class="n">تكلفة متوقعة متبقية</th><th>ملاحظات</th><th></th></tr></thead>
+        <tbody id="t-pos"></tbody>
+      </table></div>
+    </section>
+    <section class="card">
+      <h2>إعدادات العقد</h2>
+      <form class="entry" id="f-settings" autocomplete="off">
+        <label>بداية العقد<input type="date" id="s-start" required></label>
+        <label>نهاية العقد<input type="date" id="s-end" required></label>
+        <label>نسبة ضريبة القيمة المضافة %<input type="number" id="s-vat" min="0" max="100" step="0.01" required></label>
+        <div class="actions"><button class="primary" type="submit">حفظ الإعدادات</button><span class="status" id="s-status"></span></div>
+        <p class="hint">عدد أقساط كل أمر شراء = الشهور من شهر إصداره حتى شهر نهاية العقد، ما لم تحدد عدداً آخر في أمر الشراء نفسه.</p>
+      </form>
+    </section>
+  </div>
+
+  <!-- PAYMENTS -->
+  <div data-view="payments" class="wrap" style="padding:0;gap:18px" hidden>
+    <section class="card">
+      <h2>الدفعات المحصّلة من أرامكو</h2>
+      <form class="entry" id="f-payments" data-col="payments" autocomplete="off"></form>
+      <div class="toolbar"><label class="note">عرض: <select id="flt-payments"></select></label><span class="note" id="sum-payments"></span></div>
+      <div class="scroll"><table class="rt">
+        <thead><tr><th>التاريخ</th><th>أمر الشراء</th><th class="n">المبلغ</th><th>ملاحظات</th><th></th></tr></thead>
+        <tbody id="t-payments"></tbody>
+      </table></div>
+    </section>
+  </div>
+
+  <!-- PURCHASES -->
+  <div data-view="purchases" class="wrap" style="padding:0;gap:18px" hidden>
+    <section class="card">
+      <h2>المشتريات من الموردين <small>بسعر الشراء الفعلي</small></h2>
+      <form class="entry" id="f-purchases" data-col="purchases" autocomplete="off"></form>
+      <div class="toolbar"><label class="note">عرض: <select id="flt-purchases"></select></label><span class="note" id="sum-purchases"></span></div>
+      <div class="scroll"><table class="rt">
+        <thead><tr><th>التاريخ</th><th>أمر الشراء</th><th>الصنف</th><th class="n">الكمية</th><th class="n">التكلفة</th><th>الحالة</th><th></th></tr></thead>
+        <tbody id="t-purchases"></tbody>
+      </table></div>
+    </section>
+  </div>
+
+  <!-- EXPENSES -->
+  <div data-view="expenses" class="wrap" style="padding:0;gap:18px" hidden>
+    <section class="card">
+      <h2>المصاريف الأخرى <small>انتداب، شحن، عهد، توصيل وتركيب</small></h2>
+      <form class="entry" id="f-expenses" data-col="expenses" autocomplete="off"></form>
+      <div class="toolbar"><span></span><span class="note" id="sum-expenses"></span></div>
+      <div class="scroll"><table class="rt">
+        <thead><tr><th>التاريخ</th><th>البيان</th><th>النوع</th><th class="n">المبلغ</th><th></th></tr></thead>
+        <tbody id="t-expenses"></tbody>
+      </table></div>
+    </section>
+  </div>
+
+  <footer><span class="ro" id="ro-badge" hidden>عرض فقط · التعديل متاح للمحرر</span><span>DIT Information Technology · شركة وجهة المكان لتقنية المعلومات</span><span id="who"></span></footer>
+</div>
+
+<datalist id="items-list">
+  <option value="Lenovo ThinkPad E14s U7 / 32GB / 1TB"></option>
+  <option value="Lenovo ThinkVision T27QD-V4 27&quot;"></option>
+  <option value="Monitor Lenovo ThinkVision T27QD-V4 27 With CAM"></option>
+  <option value="Lenovo ThinkVision T34w-30 34&quot;"></option>
+  <option value="Poly Voyager Focus 2 Headset"></option>
+  <option value="Lenovo Wireless Keyboard &amp; Mouse"></option>
+  <option value="Lenovo Webcam"></option>
+  <option value="Lenovo Laptop Bag"></option>
+  <option value="Office Color Printer"></option>
+  <option value="Shared Color Printer"></option>
+  <option value="High-End Workstation"></option>
+  <option value="MacBook Pro 16&quot;"></option>
+</datalist>
+
+<script>
+(() => {
+  "use strict";
+  const $ = (id) => document.getElementById(id);
+  const DEFAULTS = { contractStart: "2026-06-24", contractEnd: "2028-06-24", vatRate: 15 };
+  const S = { pos: [], payments: [], purchases: [], expenses: [], settings: null, ready: new Set(), db: null, canWrite: true, editing: {} };
+  const COLS = ["pos", "payments", "purchases", "expenses"];
+
+  // ---------- helpers ----------
+  const money = (v) => (Number(v) || 0).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  const whole = (v) => (Number(v) || 0).toLocaleString("en-US", { maximumFractionDigits: 0 });
+  const pct = (v) => (isFinite(v) ? (v * 100).toFixed(1) : "0.0") + "%";
+  const num = (v) => { const n = parseFloat(v); return isFinite(n) ? n : 0; };
+  const ym = (iso) => { const [y, m] = String(iso || "").split("-").map(Number); return y && m ? y * 12 + (m - 1) : NaN; };
+  const ymLabel = (k) => { const y = Math.floor(k / 12), m = (k % 12) + 1; return String(m).padStart(2, "0") + "/" + y; };
+  const MONTHS_AR = ["يناير","فبراير","مارس","أبريل","مايو","يونيو","يوليو","أغسطس","سبتمبر","أكتوبر","نوفمبر","ديسمبر"];
+  const ymName = (k) => MONTHS_AR[k % 12] + " " + Math.floor(k / 12);
+  const fmtDate = (iso) => { if (!iso) return ""; const [y, m, d] = iso.split("-"); return `${d}/${m}/${y}`; };
+  const todayISO = () => { const t = new Date(); return `${t.getFullYear()}-${String(t.getMonth() + 1).padStart(2, "0")}-${String(t.getDate()).padStart(2, "0")}`; };
+  const poSort = (a, b) => String(a.no).localeCompare(String(b.no), "en", { numeric: true });
+  function el(tag, attrs, ...kids) {
+    const e = document.createElement(tag);
+    if (attrs) for (const [k, v] of Object.entries(attrs)) {
+      if (v == null || v === false) continue;
+      if (k === "class") e.className = v; else if (k === "text") e.textContent = v;
+      else if (k.startsWith("on")) e.addEventListener(k.slice(2), v); else e.setAttribute(k, v === true ? "" : v);
+    }
+    for (const c of kids.flat()) if (c != null) e.append(c instanceof Node ? c : document.createTextNode(String(c)));
+    return e;
+  }
+  function labelize(id) {
+    const tb = $(id); const ths = [...tb.closest("table").querySelectorAll("thead th")].map((t) => t.textContent.trim());
+    tb.querySelectorAll("tr").forEach((tr) => { let i = 0; for (const td of tr.children) { const span = +(td.getAttribute("colspan") || 1); if (span === 1) td.dataset.label = ths[i] || ""; i += span; } });
+  }
+  const tdN = (v, cls) => el("td", { class: "n" + (cls ? " " + cls : ""), text: v });
+  const pill = (txt, kind) => el("span", { class: "pill " + kind, text: txt });
+
+  // ---------- form definitions ----------
+  const FORMS = {
+    pos: { title: "إضافة أمر شراء", fields: [
+      { k: "no", label: "رقم أمر الشراء", type: "text", req: true, ph: "PO6" },
+      { k: "date", label: "تاريخ الإصدار", type: "date", req: true },
+      { k: "value", label: "القيمة شاملة الضريبة (ر.س)", type: "number", req: true, step: "0.01" },
+      { k: "months", label: "عدد الأقساط (اختياري)", type: "number", step: "1", ph: "تلقائي" },
+      { k: "pendingCost", label: "تكلفة متوقعة لتوريد متبقٍ (اختياري)", type: "number", step: "0.01" },
+      { k: "note", label: "ملاحظات", type: "text" } ],
+      hint: "عدد الأقساط يُحسب تلقائياً من شهر الإصدار حتى نهاية العقد. «التكلفة المتوقعة» تُخصم من الربح المتوقع حتى يكتمل التوريد، ثم امسحها." },
+    payments: { title: "تسجيل دفعة", fields: [
+      { k: "po", label: "أمر الشراء", type: "po", req: true },
+      { k: "date", label: "تاريخ التحصيل", type: "date", req: true },
+      { k: "amount", label: "المبلغ (ر.س)", type: "number", req: true, step: "0.01" },
+      { k: "note", label: "ملاحظات", type: "text", ph: "مثال: قسط أكتوبر" } ] },
+    purchases: { title: "إضافة مشتريات", fields: [
+      { k: "date", label: "التاريخ", type: "date", req: true },
+      { k: "po", label: "أمر الشراء", type: "po", req: true },
+      { k: "item", label: "الصنف", type: "text", req: true, list: "items-list" },
+      { k: "qty", label: "الكمية", type: "number", req: true, step: "1" },
+      { k: "cost", label: "التكلفة الإجمالية (ر.س)", type: "number", step: "0.01" },
+      { k: "status", label: "الحالة", type: "select", options: ["تم التسليم", "قيد التوريد"] } ] },
+    expenses: { title: "إضافة مصروف", fields: [
+      { k: "date", label: "التاريخ", type: "date", req: true },
+      { k: "desc", label: "البيان", type: "text", req: true },
+      { k: "category", label: "النوع", type: "select", options: ["انتداب", "شحن", "عهدة", "توصيل وتركيب", "إدارية", "أخرى"] },
+      { k: "amount", label: "المبلغ (ر.س)", type: "number", req: true, step: "0.01" } ] },
+  };
+  const NUMERIC = new Set(["value", "months", "pendingCost", "amount", "qty", "cost"]);
+
+  function buildForm(col) {
+    const def = FORMS[col], f = $("f-" + col);
+    f.replaceChildren(el("h3", { id: "h-" + col, text: def.title }));
+    for (const fd of def.fields) {
+      let input;
+      const id = `in-${col}-${fd.k}`;
+      if (fd.type === "po") { input = el("select", { id, name: fd.k, required: fd.req }); }
+      else if (fd.type === "select") { input = el("select", { id, name: fd.k }, fd.options.map((o) => el("option", { value: o, text: o }))); }
+      else input = el("input", { id, name: fd.k, type: fd.type, required: fd.req, step: fd.step, placeholder: fd.ph, list: fd.list, min: fd.type === "number" ? "0" : null });
+      f.append(el("label", { for: id }, fd.label, input));
+    }
+    f.append(el("div", { class: "actions" },
+      el("button", { class: "primary", type: "submit", id: "b-" + col, text: "حفظ" }),
+      el("button", { class: "ghost", type: "button", id: "c-" + col, hidden: true, text: "إلغاء التعديل", onclick: () => resetForm(col) }),
+      el("span", { class: "status", id: "st-" + col })));
+    if (def.hint) f.append(el("p", { class: "hint", text: def.hint }));
+    f.addEventListener("submit", (e) => { e.preventDefault(); saveForm(col); });
+    resetForm(col);
+  }
+  function fillPoSelects() {
+    const nos = S.pos.slice().sort(poSort).map((p) => p.no);
+    for (const col of ["payments", "purchases"]) {
+      const sel = $(`in-${col}-po`); if (!sel) continue;
+      const cur = sel.value;
+      sel.replaceChildren(el("option", { value: "", text: "اختر…" }), ...nos.map((n) => el("option", { value: n, text: n })));
+      if (nos.includes(cur)) sel.value = cur;
+    }
+    for (const col of ["payments", "purchases"]) {
+      const sel = $("flt-" + col); const cur = sel.value || "all";
+      sel.replaceChildren(el("option", { value: "all", text: "كل أوامر الشراء" }), ...nos.map((n) => el("option", { value: n, text: n })));
+      sel.value = nos.includes(cur) ? cur : "all";
+    }
+  }
+  function resetForm(col) {
+    const f = $("f-" + col); f.reset(); S.editing[col] = null;
+    $("h-" + col).textContent = FORMS[col].title; $("c-" + col).hidden = true; $("b-" + col).textContent = "حفظ";
+    const d = $(`in-${col}-date`); if (d && !d.value) d.value = todayISO();
+    const st = $(`in-${col}-status`); if (st) st.value = "تم التسليم";
+  }
+  function startEdit(col, row) {
+    S.editing[col] = row.id;
+    for (const fd of FORMS[col].fields) { const i = $(`in-${col}-${fd.k}`); if (i) i.value = row[fd.k] ?? ""; }
+    $("h-" + col).textContent = "تعديل: " + (row.no || row.item || row.desc || row.po || "");
+    $("c-" + col).hidden = false; $("b-" + col).textContent = "حفظ التعديل";
+    $("f-" + col).scrollIntoView({ behavior: "smooth", block: "center" });
+  }
+  function flash(col, msg, err) { const s = $("st-" + col) || $("s-status"); s.textContent = msg; s.classList.toggle("err", !!err); if (!err) setTimeout(() => { if (s.textContent === msg) s.textContent = ""; }, 3500); }
+
+  async function saveForm(col) {
+    if (!S.db) return flash(col, "قاعدة البيانات غير متاحة في هذا العرض.", true);
+    if (!S.canWrite) return flash(col, "التعديل متاح للمحرر فقط.", true);
+    const obj = {};
+    for (const fd of FORMS[col].fields) {
+      const v = $(`in-${col}-${fd.k}`).value.trim();
+      if (NUMERIC.has(fd.k)) { if (v !== "") obj[fd.k] = num(v); } else if (v !== "") obj[fd.k] = v;
+    }
+    if (col === "pos") {
+      obj.no = obj.no.toUpperCase().replace(/\s+/g, "");
+      const dup = S.pos.find((p) => p.no === obj.no && p.id !== S.editing.pos);
+      if (dup) return flash(col, `أمر الشراء ${obj.no} مسجّل من قبل. عدّله من الجدول بدل إضافته مرة أخرى.`, true);
+      if (obj.months != null && obj.months < 1) delete obj.months;
+    }
+    const btn = $("b-" + col); btn.disabled = true;
+    try {
+      const c = S.db.collection(col);
+      if (S.editing[col]) await c.doc(S.editing[col]).set(obj); else await c.add(obj);
+      flash(col, S.editing[col] ? "تم حفظ التعديل" : "تمت الإضافة");
+      resetForm(col);
+    } catch (e) {
+      flash(col, e && e.code === "invalid_argument" ? "لا تملك صلاحية التعديل على هذا النظام." : e && e.code === "quota_exceeded" ? "امتلأت قاعدة البيانات. احذف سجلات قديمة ثم أعد المحاولة." : "تعذّر الحفظ، حاول مرة أخرى.", true);
+    } finally { btn.disabled = false; }
+  }
+  function delButton(col, row) {
+    let armed = false, t;
+    const b = el("button", { class: "link danger", type: "button", text: "حذف" });
+    b.addEventListener("click", async () => {
+      if (!armed) { armed = true; b.textContent = "تأكيد الحذف؟"; t = setTimeout(() => { armed = false; b.textContent = "حذف"; }, 4000); return; }
+      clearTimeout(t); b.disabled = true;
+      try { await S.db.collection(col).doc(row.id).delete(); } catch (e) { b.disabled = false; b.textContent = "تعذّر الحذف"; }
+    });
+    return b;
+  }
+  const actions = (col, row) => S.canWrite ? el("td", { style: "white-space:nowrap", "data-label": "" }, el("button", { class: "link", type: "button", text: "تعديل", onclick: () => startEdit(col, row) }), delButton(col, row)) : el("td");
+
+  // ---------- calculations ----------
+  function settings() { return Object.assign({}, DEFAULTS, S.settings || {}); }
+  function calc() {
+    const st = settings(), vat = num(st.vatRate) / 100;
+    const startYM = ym(st.contractStart), endYM = ym(st.contractEnd), nowYM = ym(todayISO());
+    const pos = S.pos.slice().sort(poSort).map((p) => {
+      const pYM = ym(p.date);
+      const months = p.months && p.months > 0 ? Math.round(p.months) : Math.max(1, endYM - pYM);
+      const inst = num(p.value) / months;
+      const lastYM = pYM + months - 1;
+      const elapsed = nowYM < pYM ? 0 : Math.min(months, nowYM - pYM + 1);
+      const due = Math.min(num(p.value), inst * elapsed);
+      const collected = S.payments.filter((x) => x.po === p.no).reduce((s, x) => s + num(x.amount), 0);
+      const purch = S.purchases.filter((x) => x.po === p.no);
+      const cost = purch.reduce((s, x) => s + num(x.cost), 0);
+      const pending = num(p.pendingCost) > 0 || purch.some((x) => x.status === "قيد التوريد");
+      return { ...p, pYM, months, inst, lastYM, elapsed, due, collected, cost, pending, remaining: num(p.value) - collected, gap: due - collected };
+    });
+    const V = pos.reduce((s, p) => s + num(p.value), 0);
+    const P = S.purchases.reduce((s, x) => s + num(x.cost), 0);
+    const E = S.expenses.reduce((s, x) => s + num(x.amount), 0);
+    const C = S.payments.reduce((s, x) => s + num(x.amount), 0);
+    const due = pos.reduce((s, p) => s + p.due, 0);
+    const pendingCost = pos.reduce((s, p) => s + num(p.pendingCost), 0);
+    const gross = V - P - E;
+    const vatNet = (V - P) * vat / (1 + vat);
+    const netNow = gross - vatNet;
+    const pendingEx = pendingCost / (1 + vat);
+    const netFinal = netNow - pendingEx;
+    // monthly schedule
+    const minYM = Math.min(startYM, ...pos.map((p) => p.pYM).filter(isFinite));
+    const maxYM = Math.max(endYM - 1, ...pos.map((p) => p.lastYM).filter(isFinite));
+    const months = [];
+    for (let k = minYM; k <= maxYM; k++) months.push({ k, v: pos.reduce((s, p) => s + (k >= p.pYM && k <= p.lastYM ? p.inst : 0), 0) });
+    const thisMonth = months.find((m) => m.k === nowYM)?.v || 0;
+    const nextMonth = months.find((m) => m.k === nowYM + 1)?.v || 0;
+    // payback: first month when scheduled cumulative collections cover cost (purchases + expenses + pending)
+    let cum = 0, payback = null; const need = P + E + pendingCost;
+    for (const m of months) { cum += m.v; if (cum >= need) { payback = m.k; break; } }
+    return { st, vat, V, P, E, C, due, gross, vatNet, netNow, pendingCost, pendingEx, netFinal, pos, months, nowYM, thisMonth, nextMonth, payback, vatOut: V * vat / (1 + vat), vatIn: P * vat / (1 + vat) };
+  }
+
+  // ---------- render ----------
+  function render() {
+    const r = calc();
+    $("asof").textContent = "حتى " + fmtDate(todayISO());
+    $("k-profit").textContent = money(r.netFinal);
+    $("k-profit-s").textContent = r.pendingCost > 0 ? "بعد الضريبة والمصاريف واكتمال التوريد" : "بعد الضريبة والمصاريف";
+    $("k-value").textContent = money(r.V); $("k-value-s").textContent = `${r.pos.length} أوامر شراء`;
+    $("k-cost").textContent = money(r.P + r.E); $("k-cost-s").textContent = `مشتريات ${whole(r.P)} + مصاريف ${whole(r.E)}`;
+    $("k-coll").textContent = money(r.C); $("k-coll-s").textContent = `${pct(r.V ? r.C / r.V : 0)} من قيمة أوامر الشراء`;
+    $("k-rem").textContent = money(r.V - r.C); $("k-rem-s").textContent = `قسط هذا الشهر ${whole(r.thisMonth)}`;
+
+    // bridge
+    const rows = [
+      ["", "قيمة أوامر الشراء", r.V], ["−", "تكلفة المشتريات", r.P], ["−", "المصاريف الأخرى (انتداب وإدارية)", r.E],
+      ["=", "إجمالي الربح", r.gross, "sub"], ["−", "صافي ضريبة القيمة المضافة المستحقة *", r.vatNet],
+      ["=", "صافي الربح الحالي", r.netNow, r.pendingCost > 0 ? "sub" : "end"] ];
+    if (r.pendingCost > 0) rows.push(["−", "تكلفة التوريد المتبقي (دون ضريبة)", r.pendingEx], ["=", "صافي الربح المتوقع بعد اكتمال التوريد", r.netFinal, "end"]);
+    $("bridge").replaceChildren(...rows.map(([op, t, v, c]) => el("tr", { class: c }, el("td", { class: "op", text: op }), el("td", { text: t }), tdN(money(v)))));
+    $("bridge-note").textContent = `* ضريبة المبيعات ${money(r.vatOut)} − ضريبة المشتريات ${money(r.vatIn)}، بنسبة ${num(r.st.vatRate)}%. الربح يتحقق بالكامل عند تحصيل جميع الأقساط.`;
+
+    // cash
+    $("coll-track").firstElementChild.style.width = (r.V ? Math.min(100, r.C / r.V * 100) : 0) + "%";
+    $("c-coll").textContent = money(r.C); $("c-rem").textContent = money(r.V - r.C);
+    const cashRows = [
+      ["المستحق حتى الشهر الحالي", money(r.due)], ["المحصّل", money(r.C)],
+      ["مستحق لم يُحصّل بعد", money(Math.max(0, r.due - r.C)), r.due - r.C > 1 ? "bad" : ""],
+      ["قسط هذا الشهر (" + MONTHS_AR[r.nowYM % 12] + ")", money(r.thisMonth)], ["قسط الشهر القادم", money(r.nextMonth)],
+      ["صافي التدفق النقدي حتى الآن (المحصّل − التكلفة)", money(r.C - r.P - r.E), r.C - r.P - r.E < 0 ? "bad" : ""] ];
+    $("cash").replaceChildren(...cashRows.map(([t, v, c]) => el("tr", null, el("td", { text: t }), el("td", { class: "n", style: c === "bad" ? "color:var(--bad);font-weight:600" : null, text: v }))));
+    $("cash-note").textContent = r.payback != null ? `بحسب جدول الأقساط، تغطي التحصيلات التراكمية تكلفة المشروع في ${ymName(r.payback)}.` : "";
+
+    // PO status
+    const tb = $("po-status");
+    if (!r.pos.length) tb.replaceChildren(el("tr", null, el("td", { colspan: 11, class: "empty", text: S.ready.has("pos") ? "لا توجد أوامر شراء بعد. أضف أول أمر شراء من تبويب «أوامر الشراء»." : "جارٍ تحميل البيانات…" })));
+    else {
+      const T = { V: 0, i: 0, d: 0, c: 0, g: 0, rm: 0 };
+      tb.replaceChildren(...r.pos.map((p) => {
+        T.V += num(p.value); T.i += p.inst; T.d += p.due; T.c += p.collected; T.g += Math.max(0, p.gap); T.rm += p.remaining;
+        const rate = num(p.value) ? p.collected / num(p.value) : 0;
+        return el("tr", null,
+          el("td", { class: "ltr", style: "font-weight:700", text: p.no }), el("td", { text: fmtDate(p.date) }),
+          tdN(money(p.value)), tdN(`${p.months}`), tdN(money(p.inst)), tdN(money(p.due)), tdN(money(p.collected)),
+          el("td", { class: "n", style: p.gap > 1 ? "color:var(--bad);font-weight:600" : null, text: money(Math.max(0, p.gap)) }),
+          tdN(money(p.remaining)),
+          el("td", null, el("div", { style: "display:flex;gap:6px;align-items:center" }, el("div", { class: "meter" }, el("i", { style: `width:${Math.min(100, rate * 100)}%` })), el("span", { class: "note ltr", text: pct(rate) }))),
+          el("td", null, p.pending ? pill("قيد التوريد", "warn") : pill("مكتمل", "good")));
+      }), el("tr", { class: "total" }, el("td", { text: "الإجمالي" }), el("td"), tdN(money(T.V)), el("td"), tdN(money(T.i)), tdN(money(T.d)), tdN(money(T.c)), tdN(money(T.g)), tdN(money(T.rm)), el("td"), el("td")));
+    }
+
+    labelize("po-status");
+    renderChart(r);
+    renderTables(r);
+    ["t-pos", "t-payments", "t-purchases", "t-expenses"].forEach(labelize);
+    fillPoSelects();
+  }
+
+  function renderChart(r) {
+    const box = $("chart");
+    const ms = r.months.filter((m) => isFinite(m.k));
+    if (!ms.length || !r.pos.length) { box.replaceChildren(el("div", { class: "empty", text: "يظهر جدول الأقساط بعد إضافة أوامر الشراء." })); return; }
+    const W = 1000, H = 260, x0 = 16, x1 = W - 16, y0 = 34, yb = H - 40;
+    const max = Math.max(...ms.map((m) => m.v)) || 1;
+    const bw = (x1 - x0) / ms.length;
+    const ns = "http://www.w3.org/2000/svg";
+    const s = (tag, a, txt) => { const e = document.createElementNS(ns, tag); for (const [k, v] of Object.entries(a || {})) e.setAttribute(k, v); if (txt != null) e.textContent = txt; return e; };
+    const svg = s("svg", { viewBox: `0 0 ${W} ${H}`, role: "img", "aria-label": "الأقساط الشهرية المتوقعة" });
+    svg.append(s("line", { x1: x0, x2: x1, y1: yb, y2: yb, stroke: "var(--line)" }));
+    // RTL: first month on the right
+    ms.forEach((m, i) => {
+      const x = x1 - (i + 1) * bw + bw * 0.14, w = bw * 0.72, h = (m.v / max) * (yb - y0), y = yb - h;
+      const past = m.k <= r.nowYM;
+      const rect = s("rect", { x, y, width: w, height: Math.max(h, m.v > 0 ? 1 : 0), rx: 2, fill: past ? "var(--brand)" : "var(--brand-soft)" });
+      rect.append(s("title", null, `${ymName(m.k)}: ${money(m.v)} ر.س`));
+      svg.append(rect);
+      if (m.k === r.nowYM) {
+        svg.append(s("text", { x: x + w / 2, y: y - 8, "text-anchor": "middle", "font-size": 12, "font-weight": 700, fill: "var(--ink)", direction: "ltr" }, whole(m.v)));
+        svg.append(s("text", { x: x + w / 2, y: y - 24, "text-anchor": "middle", "font-size": 11, fill: "var(--muted)" }, "الشهر الحالي"));
+      }
+      if (i % 3 === 0 || i === ms.length - 1) svg.append(s("text", { x: x + w / 2, y: yb + 18, "text-anchor": "middle", "font-size": 11, fill: "var(--muted)", direction: "ltr" }, ymLabel(m.k)));
+    });
+    const peak = ms.reduce((a, b) => (b.v > a.v ? b : a));
+    $("chart-title").textContent = `الأقساط الشهرية المتوقعة · ${whole(peak.v)} ر.س شهرياً بعد إصدار آخر أمر شراء`;
+    box.replaceChildren(el("div", { class: "scroll" }, svg));
+  }
+
+  function renderTables(r) {
+    // POs
+    const tp = $("t-pos");
+    tp.replaceChildren(...(r.pos.length ? r.pos.map((p) => el("tr", null,
+      el("td", { class: "ltr", style: "font-weight:700", text: p.no }), el("td", { text: fmtDate(p.date) }), tdN(money(p.value)),
+      tdN(`${p.months}${p.months && !S.pos.find((x) => x.id === p.id)?.months ? " (تلقائي)" : ""}`), tdN(money(p.inst)), tdN(money(p.cost)),
+      tdN(num(p.pendingCost) ? money(p.pendingCost) : "—"), el("td", { class: "note", text: p.note || "" }), actions("pos", S.pos.find((x) => x.id === p.id)))) :
+      [el("tr", null, el("td", { colspan: 9, class: "empty", text: S.ready.has("pos") ? "لا توجد أوامر شراء بعد." : "جارٍ التحميل…" }))]));
+
+    const simple = (col, cols, rowsFn, filterKey, sumId, sumFn, colspan) => {
+      const tb = $("t-" + col);
+      const f = filterKey ? $("flt-" + col).value : "all";
+      const list = S[col].filter((x) => f === "all" || x.po === f).sort((a, b) => String(b.date).localeCompare(String(a.date)));
+      if (sumId) $(sumId).textContent = sumFn(list);
+      tb.replaceChildren(...(list.length ? list.map((x) => el("tr", null, ...rowsFn(x), actions(col, x))) :
+        [el("tr", null, el("td", { colspan, class: "empty", text: S.ready.has(col) ? "لا توجد سجلات بعد. أضف أول سجل من النموذج أعلاه." : "جارٍ التحميل…" }))]));
+    };
+    simple("payments", 5, (x) => [el("td", { text: fmtDate(x.date) }), el("td", { class: "ltr", text: x.po || "" }), tdN(money(x.amount)), el("td", { class: "note", text: x.note || "" })],
+      true, "sum-payments", (l) => `${l.length} دفعة · الإجمالي ${money(l.reduce((s, x) => s + num(x.amount), 0))} ر.س`, 5);
+    simple("purchases", 7, (x) => [el("td", { text: fmtDate(x.date) }), el("td", { class: "ltr", text: x.po || "" }), el("td", { class: "ltr", style: "text-align:right", text: x.item || "" }), tdN(whole(x.qty)), tdN(x.cost != null ? money(x.cost) : "—"), el("td", null, x.status === "قيد التوريد" ? pill("قيد التوريد", "warn") : pill(x.status || "تم التسليم", "good"))],
+      true, "sum-purchases", (l) => `${l.length} بند · ${whole(l.reduce((s, x) => s + num(x.qty), 0))} جهاز · ${money(l.reduce((s, x) => s + num(x.cost), 0))} ر.س`, 7);
+    simple("expenses", 5, (x) => [el("td", { text: fmtDate(x.date) }), el("td", { text: x.desc || "" }), el("td", null, pill(x.category || "أخرى", "info")), tdN(money(x.amount))],
+      false, "sum-expenses", (l) => `${l.length} مصروف · الإجمالي ${money(l.reduce((s, x) => s + num(x.amount), 0))} ر.س`, 5);
+
+    // settings form (only when not being edited)
+    const st = settings();
+    if (document.activeElement?.closest?.("#f-settings") == null) { $("s-start").value = st.contractStart; $("s-end").value = st.contractEnd; $("s-vat").value = st.vatRate; }
+    for (const id of ["f-pos", "f-payments", "f-purchases", "f-expenses", "f-settings"]) $(id).hidden = !S.canWrite;
+    $("ro-badge").hidden = S.canWrite || !S.db;
+    $("ro-top").hidden = S.canWrite || !S.db;
+  }
+
+  // ---------- routing ----------
+  function route() {
+    const tab = (location.hash || "#overview").slice(1);
+    const valid = ["overview", "pos", "payments", "purchases", "expenses"].includes(tab) ? tab : "overview";
+    document.querySelectorAll("[data-view]").forEach((v) => (v.hidden = v.dataset.view !== valid));
+    document.querySelectorAll("nav.tabs a").forEach((a) => { if (a.dataset.tab === valid) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current"); });
+  }
+  window.addEventListener("hashchange", route);
+
+  // ---------- boot ----------
+  Object.keys(FORMS).forEach(buildForm);
+  ["payments", "purchases"].forEach((c) => $("flt-" + c).addEventListener("change", render));
+  $("f-settings").addEventListener("submit", async (e) => {
+    e.preventDefault(); if (!S.db) return;
+    const data = { contractStart: $("s-start").value, contractEnd: $("s-end").value, vatRate: num($("s-vat").value) };
+    try { await S.db.doc("settings/project").set(data); $("s-status").textContent = "تم الحفظ"; $("s-status").classList.remove("err"); }
+    catch (err) { $("s-status").textContent = "تعذّر الحفظ"; $("s-status").classList.add("err"); }
+  });
+  route(); render();
+
+  const banner = (msg) => { const b = $("banner"); b.textContent = msg; b.hidden = !msg; };
+  (async () => {
+    const db = await window.claude?.use?.("db");
+    if (!db) { banner("قاعدة البيانات غير متاحة في هذا العرض. افتح الصفحة من claude.ai وأنت مسجّل الدخول لرؤية البيانات وإضافتها."); S.canWrite = false; render(); return; }
+    S.db = db;
+    const user = await window.claude.use("user");
+    if (user) {
+      try { const ed = await user.canEdit(); if (ed === false) S.canWrite = false; } catch (e) {}
+    }
+    const timer = setTimeout(() => { if (S.ready.size < COLS.length) banner("تعذّر الوصول إلى البيانات حتى الآن. تحقق من الاتصال، وستظهر البيانات تلقائياً عند توفرها."); }, 10000);
+    const done = () => { if (S.ready.size >= COLS.length) { clearTimeout(timer); banner(""); } };
+    for (const col of COLS) {
+      db.collection(col).onSnapshot((snap) => {
+        S[col] = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+        if (!snap.metadata.fromCache) S.ready.add(col);
+        done(); render();
+      }, (err) => { S.ready.add(col); clearTimeout(timer); banner(err.code === "revoked" ? "" : "تعذّر تحميل جزء من البيانات. أعد فتح الصفحة لاحقاً."); render(); });
+    }
+    db.doc("settings/project").onSnapshot((d) => { S.settings = d.exists ? d.data() : null; render(); }, () => {});
+    render();
+  })();
+})();
+</script>
+
+</body></html>

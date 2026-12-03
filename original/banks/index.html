@@ -173,6 +173,7 @@ textarea.f{width:100%;min-height:54px;resize:vertical}
       <button id="nextDay" title="اليوم التالي">‹</button>
     </div>
     <span class="sp"></span>
+    <button class="btn" id="undoBtn" type="button" hidden title="تراجع عن آخر تعديل (Ctrl+Z)">↶ تراجع</button>
     <span class="save-state" id="saveState"></span>
     <button class="btn" id="copyLink" hidden>🔗 نسخ الرابط</button>
     <button class="btn primary" id="newDay" hidden>+ تحديث يوم جديد</button>
@@ -211,8 +212,17 @@ const calc = d => { const total=sumRows(d.rows), ded=sumRows(d.deductions); retu
 const prevOf = date => S.days.find(x=>x.date<date) || null; // days sorted desc
 
 function setSave(st){ const el=$("#saveState"); if(!el) return; el.textContent = st==="saving"?"جارٍ الحفظ…":st==="saved"?"✓ تم الحفظ":st==="pending"?"تعديلات غير محفوظة…":st==="error"?"لم يُحفظ":""; }
+/* ---------- undo (Ctrl+Z) ---------- */
+const UNDO={stack:[],base:null,burst:false,bt:null};
+const uSnap=d=>JSON.stringify({rows:d.rows||[],deductions:d.deductions||[],note:d.note||""});
+function uReset(){ UNDO.stack=[]; UNDO.base=S.draft?uSnap(S.draft):null; UNDO.burst=false; updUndo(); }
+function uTrack(){ if(!S.draft) return; const now=uSnap(S.draft); if(UNDO.base!==null && now!==UNDO.base){ if(!UNDO.burst){ UNDO.stack.push(UNDO.base); if(UNDO.stack.length>100) UNDO.stack.shift(); } UNDO.burst=true; clearTimeout(UNDO.bt); UNDO.bt=setTimeout(()=>{UNDO.burst=false;},1200); } UNDO.base=now; updUndo(); }
+function updUndo(){ const b=$("#undoBtn"); if(!b) return; b.hidden=!S.edit||!S.draft; b.disabled=!UNDO.stack.length; }
+function undo(){ if(!S.edit||!S.draft||!UNDO.stack.length) return; const prev=JSON.parse(UNDO.stack.pop()); S.draft.rows=prev.rows; S.draft.deductions=prev.deductions; S.draft.note=prev.note; UNDO.base=uSnap(S.draft); UNDO.burst=false; clearTimeout(UNDO.bt); S.pending=true; setSave("pending"); flush(); render(); updUndo(); toast("تم التراجع عن آخر تعديل"); }
+$("#undoBtn").onclick=undo;
+document.addEventListener("keydown",e=>{ if((e.ctrlKey||e.metaKey)&&!e.shiftKey&&!e.altKey&&(e.key==="z"||e.key==="Z"||e.code==="KeyZ")){ if(!$("#modal").hidden||!S.edit||!S.draft) return; e.preventDefault(); undo(); } });
 function scheduleSave(){
-  S.pending=true; setSave("pending"); clearTimeout(S.timer); S.timer=setTimeout(flush,700);
+  uTrack(); S.pending=true; setSave("pending"); clearTimeout(S.timer); S.timer=setTimeout(flush,700);
 }
 function flush(){
   clearTimeout(S.timer); if(!S.pending||!S.draft) return S.chain;
@@ -231,7 +241,7 @@ function renderNav(){
   const i=S.days.findIndex(d=>d.date===S.current);
   $("#prevDay").disabled = i<0 || i>=S.days.length-1;
   $("#nextDay").disabled = i<=0;
-  $("#newDay").hidden = !S.edit; $("#copyLink").hidden = !S.owner;
+  $("#newDay").hidden = !S.edit; $("#copyLink").hidden = !S.owner; updUndo();
 }
 $("#daySel").onchange = e => go(e.target.value);
 $("#prevDay").onclick = () => { const i=S.days.findIndex(d=>d.date===S.current); if(S.days[i+1]) go(S.days[i+1].date); };
@@ -240,7 +250,7 @@ function go(date){ if(location.hash!=="#d-"+date) location.hash="d-"+date; else 
 window.addEventListener("hashchange", ()=>{ const m=/^#d-(\d{4}-\d{2}-\d{2})$/.exec(location.hash); if(m) select(m[1]); });
 async function select(date){
   if(S.pending) await flush();
-  S.current=date; const f=S.days.find(d=>d.date===date); S.draft=f?clone(f):null; renderNav(); render();
+  S.current=date; const f=S.days.find(d=>d.date===date); S.draft=f?clone(f):null; uReset(); renderNav(); render();
 }
 
 /* ---------- render ---------- */
@@ -418,13 +428,13 @@ async function boot(){
     const first=!S.loaded; S.loaded=true;
     if(first){
       const m=/^#d-(\d{4}-\d{2}-\d{2})$/.exec(location.hash);
-      const target = (m && S.days.some(x=>x.date===m[1])) ? m[1] : (S.days[0]||{}).date;
+      const target = (S.days[0]||{}).date; /* always open on the latest day */
       renderNav(); if(target) go(target); else render(); return;
     }
     const fresh=S.days.find(x=>x.date===S.current);
     const a=document.activeElement, typing=a && $("#main").contains(a) && /INPUT|TEXTAREA/.test(a.tagName);
     if(!S.pending && !typing){
-      if(fresh && JSON.stringify(fresh)!==JSON.stringify(S.draft)){ S.draft=clone(fresh); render(); }
+      if(fresh && JSON.stringify(fresh)!==JSON.stringify(S.draft)){ S.draft=clone(fresh); UNDO.base=uSnap(S.draft); render(); }
       else if(!fresh && S.current){ const nx=S.days[0]; if(nx) go(nx.date); else { S.draft=null; S.current=null; render(); } }
     }
     renderNav();
@@ -433,5 +443,71 @@ async function boot(){
 boot();
 })();
 </script>
+<!--BANAR-OFFLINE--><script>(()=>{
+const CFG={"key": "banar-banks", "title": "موقف البنوك", "cols": ["days"], "files": ["logo-white.png"]};
+function SHIM(){
+  const O=window.__BANAR_OFFLINE,KEY=O.key;let st=null;
+  try{const L=JSON.parse(localStorage.getItem(KEY)||'null');if(L&&L.stamp>=O.stamp&&L.data)st=L}catch(e){}
+  if(!st)st={stamp:O.stamp,data:O.data||{},edited:false};
+  const save=()=>{st.edited=true;try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}};
+  const cp=o=>o==null?o:JSON.parse(JSON.stringify(o));
+  const L=new Set(),notify=()=>{for(const l of [...L])setTimeout(l,0)};
+  const parts=p=>String(p).replace(/^\/+|\/+$/g,'').split('/');
+  const C=c=>st.data[c]||(st.data[c]={});
+  const rid=()=>Math.random().toString(36).slice(2,12);
+  const snapOf=(c,id)=>{const v=(st.data[c]||{})[id];return{id,exists:v!==undefined,ref:docRef(c+'/'+id),data:()=>cp(v),get:f=>v?cp(v[f]):undefined}};
+  function docRef(path){const s=parts(path),id=s.pop(),c=s.join('/');return{id,path,
+    get:async()=>snapOf(c,id),
+    set:async(d,o)=>{const X=C(c);X[id]=o&&o.merge?Object.assign({},X[id]||{},cp(d)):cp(d);save();notify()},
+    update:async p=>{const X=C(c);if(X[id]===undefined){const e=new Error('not found');e.code='not_found';throw e}const n=Object.assign({},X[id]);for(const k in p){if(k.includes('.')){const ks=k.split('.');let o=n;for(let i=0;i<ks.length-1;i++){o[ks[i]]=Object.assign({},o[ks[i]]||{});o=o[ks[i]]}o[ks[ks.length-1]]=cp(p[k])}else n[k]=cp(p[k])}X[id]=n;save();notify()},
+    delete:async()=>{const X=C(c);delete X[id];save();notify()},
+    onSnapshot:(cb,err)=>{const l=()=>{try{cb(snapOf(c,id))}catch(e){console.error(e)}};L.add(l);setTimeout(l,0);return()=>L.delete(l)},
+    collection:sub=>colRef(path+'/'+sub)}}
+  const cmp=(a,b)=>a===b?0:a==null?-1:b==null?1:a<b?-1:1;
+  function colRef(c,q){q=q||{w:[],o:[],l:null};const run=()=>{let docs=Object.keys(st.data[c]||{}).map(id=>snapOf(c,id));
+      for(const [f,op,v] of q.w)docs=docs.filter(d=>{const x=(d.data()||{})[f];switch(op){case'==':return x===v;case'!=':return x!==v;case'<':return x<v;case'<=':return x<=v;case'>':return x>v;case'>=':return x>=v;case'in':return(v||[]).includes(x);case'array-contains':return Array.isArray(x)&&x.includes(v);default:return true}});
+      if(q.o.length)docs.sort((a,b)=>{for(const [f,dir] of q.o){const r=cmp((a.data()||{})[f],(b.data()||{})[f]);if(r)return dir==='desc'?-r:r}return 0});
+      if(q.l!=null)docs=docs.slice(0,q.l);return{docs,size:docs.length,empty:!docs.length,metadata:{fromCache:false,hasPendingWrites:false},forEach:f=>docs.forEach(f)}};
+    return{id:c.split('/').pop(),path:c,doc:id=>docRef(c+'/'+(id||rid())),
+      add:async d=>{const id=rid();C(c)[id]=cp(d);save();notify();return docRef(c+'/'+id)},
+      where:(f,op,v)=>colRef(c,{w:[...q.w,[f,op,v]],o:q.o,l:q.l}),orderBy:(f,dir)=>colRef(c,{w:q.w,o:[...q.o,[f,dir||'asc']],l:q.l}),limit:n=>colRef(c,{w:q.w,o:q.o,l:n}),
+      get:async()=>run(),onSnapshot:(cb,err)=>{const l=()=>{try{cb(run())}catch(e){console.error(e)}};L.add(l);setTimeout(l,0);return()=>L.delete(l)}}}
+  const db={doc:docRef,collection:c=>colRef(c)};
+  const me={id:'local',name:'',avatarUrl:'',color:'#888888',email:null,isOwner:true,canEdit:true};
+  const user={isOwner:async()=>true,canEdit:async()=>true,can:async()=>true,id:async()=>'local',me:async()=>me,name:async()=>'',avatarUrl:async()=>null,email:async()=>null,search:async()=>[],
+    profiles:async ids=>{const r={};[].concat(ids||[]).forEach(i=>r[i]={id:i,name:'',avatarUrl:'',color:'#888888',email:null,isMe:i==='local',guest:false,roles:null});return r}};
+  const downloads={save:async({filename,data})=>{const b=data instanceof Blob?data:new Blob([data]);const u=URL.createObjectURL(b),a=document.createElement('a');a.href=u;a.download=filename||'file';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);return{status:'saved'}}};
+  window.claude={use:async n=>n==='db'?db:n==='user'?user:n==='downloads'?downloads:null};
+  addEventListener('DOMContentLoaded',()=>{const d=new Date(O.stamp),p=n=>String(n).padStart(2,'0');const b=document.createElement('div');
+    b.style.cssText='position:fixed;bottom:12px;left:12px;z-index:9999;background:#234a3a;color:#f1ede3;border:1px solid #c4a464;border-radius:12px;padding:8px 12px;font:13px/1.5 Tahoma,sans-serif;max-width:min(92vw,420px);box-shadow:0 6px 20px #0004;direction:rtl';
+    b.textContent='نسخة على الجهاز · بيانات حتى '+p(d.getDate())+'/'+p(d.getMonth()+1)+'/'+d.getFullYear()+' '+p(d.getHours())+':'+p(d.getMinutes())+(st.edited?' · فيها تعديلات محفوظة في المتصفح ده':'')+' · المرفقات مش متاحة هنا';
+    const x=document.createElement('button');x.textContent='×';x.style.cssText='margin-inline-start:10px;background:none;border:0;color:#f1ede3;font-size:16px;cursor:pointer';x.onclick=()=>b.remove();b.appendChild(x);document.body.appendChild(b)});
+}
+if(window.__BANAR_OFFLINE)return;
+const cl=window.claude;if(!cl||!cl.use)return;
+Promise.all([cl.use('user'),cl.use('db'),cl.use('downloads')]).then(async([u,db,dl])=>{
+  if(!db||!dl)return;let ok=false;try{ok=u?!!(await u.canEdit()):false}catch(e){}if(!ok)return;
+  const b=document.createElement('button');b.type='button';b.textContent='⤓ نسخة للجهاز';b.title='تنزيل نسخة من النظام ببياناته الحالية تشتغل على جهازك من غير إنترنت';
+  b.style.cssText='position:fixed;bottom:14px;left:14px;z-index:9999;min-height:44px;padding:0 16px;border-radius:12px;border:1px solid #c4a464;background:#234a3a;color:#fff;font:600 14px Tahoma,sans-serif;cursor:pointer;box-shadow:0 6px 20px #0003';
+  document.body.appendChild(b);
+  b.onclick=async()=>{if(b.disabled)return;b.disabled=true;const t0=b.textContent;b.textContent='جارٍ التجهيز…';
+    try{
+      const data={};
+      for(const c of CFG.cols){data[c]={};const s=await new Promise((res,rej)=>{let un=null,done=false;un=db.collection(c).onSnapshot(x=>{if(done)return;done=true;res(x);setTimeout(()=>{try{un&&un()}catch(e){}},0)},rej)});s.docs.forEach(d=>{data[c][d.id]=d.data()})}
+      let html=await (await fetch(new URL('index.html',location.href))).text();
+      html=html.replace(/<!--BANAR-OFFLINE-->[\s\S]*?<!--\/BANAR-OFFLINE-->/g,'');
+      for(const f of CFG.files){try{const r=await fetch(new URL(f,location.href));if(!r.ok)continue;let bl=await r.blob();if(/\.m?js$/.test(f))bl=new Blob([bl],{type:'text/javascript'});
+        const du=await new Promise(res=>{const fr=new FileReader();fr.onload=()=>res(fr.result);fr.readAsDataURL(bl)});
+        const e=f.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');html=html.replace(new RegExp('(["\'(=])(\\./)?'+e+'(?=["\')\\s>?#])','g'),(m,p1)=>p1+du)}catch(e){console.warn(f,e)}}
+      const seed={key:CFG.key,stamp:Date.now(),data};
+      const inj='<script>window.__BANAR_OFFLINE='+JSON.stringify(seed).replace(/</g,'\\u003c')+';<\/script><script>('+SHIM.toString()+')();<\/script>';
+      html=html.replace(/<head>/i,m=>m+inj);
+      await dl.save({filename:CFG.title+' - نسخة الجهاز.html',data:new Blob([html],{type:'text/html'})});
+      b.textContent='✓ تم التنزيل';
+    }catch(e){console.error(e);b.textContent=e&&e.code==='declined'?t0:'تعذّر التنزيل — حاول تاني'}
+    setTimeout(()=>{b.textContent=t0;b.disabled=false},3000)};
+});
+})();
+</script><!--/BANAR-OFFLINE-->
 </body>
 </html>

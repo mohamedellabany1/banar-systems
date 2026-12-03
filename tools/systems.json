@@ -1,0 +1,10 @@
+[
+  { "id": "banks",       "claude": "Q3q331fWTHbL1XbKrN848N", "slug": "baa74786-1ae3-47e3-a9c5-99216790a59f", "name": "موقف البنوك" },
+  { "id": "hospitality", "claude": "UA9BHowkYZRKoNDmpbgaLH", "slug": "dbed7a2d-95b4-48f8-95c3-db13dfeac09a", "name": "متابعة عقود الضيافة" },
+  { "id": "waja",        "claude": "4gPB27MiUJntLGcofeJHxF", "slug": "1dcb1663-0a52-465c-b316-802ff5eb047c", "name": "مشاريع وجا",   "stateKey": "waja-state" },
+  { "id": "jasara",      "claude": "4E78nDGAmCf7Fpi2mKyoCy", "slug": "1a1fdd83-175a-43ba-956c-75d66ba4e24e", "name": "مشاريع جسارة", "stateKey": "jasarah-state" },
+  { "id": "aramco",      "claude": "KAS1VBoGYKHpM1vRHFtwnA", "slug": "93159a0d-a6f5-4466-b2eb-6d12f2ddbd2b", "name": "مشروع أرامكو" },
+  { "id": "expenses",    "claude": "Vnq7QngMeNQv7pXBVLvg61", "slug": "e9260054-97ae-46cf-abd8-85ed0919e216", "name": "سداد المصروفات اليومية" },
+  { "id": "contractor",  "claude": "DrcaMAoJLrybvknhFJC8UA", "slug": "681b0851-d38a-45cb-94c8-0c28bc9b862b", "name": "دفعات المقاول" },
+  { "id": "portal",      "claude": "61BZjC9D2FGhsS5rH9DDo7", "slug": "28843429-a49e-4dd1-917c-f0e7283a25c2", "name": "لوحة المتابعة", "site": "" }
+]

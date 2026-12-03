@@ -26,6 +26,7 @@ const MAX_BLOB = 25 * 1024 * 1024;
 const MAX_RESTORE = 1024 * 1024 * 1024;
 const KEEP_AUTO_BACKUPS = Number(process.env.KEEP_BACKUPS || 14);
 const { createZip, readZip } = require("./zip");
+const { readableExports } = require("./exports");
 const BACKUP_DIR = path.join(DATA_DIR, "backups");
 
 fs.mkdirSync(BLOB_DIR, { recursive: true });
@@ -115,21 +116,28 @@ function persist() {
 function seedDb() {
   DB = { docs: {}, seededAt: new Date().toISOString(), epoch: crypto.randomBytes(6).toString("hex") };
   const put = (p, data, at) => { DB.docs[p] = { data, updatedAt: at || new Date().toISOString() }; };
-  const MAP = {
-    "banks-days.json": "apps/banks/days",
-    "expenses-reports.json": "apps/expenses/reports",
-    "expenses-versions.json": "apps/expenses/versions",
-    "expenses-settings.json": "apps/expenses/settings",
-    "portal-systems.json": "apps/portal/systems"
-  };
-  for (const [f, coll] of Object.entries(MAP)) {
-    const rows = readJson(path.join(SEED_DIR, f), []);
-    rows.forEach(r => r && r.id && put(coll + "/" + r.id, r.data));
-    log("seed", f, rows.length);
+  /* data/db/<app>__<collection>.jsonl : سطر لكل مستند {"id","data"} */
+  const dbDir = path.join(SEED_DIR, "db");
+  for (const f of (fs.existsSync(dbDir) ? fs.readdirSync(dbDir) : []).filter(f => /^[a-z0-9-]+__[a-zA-Z0-9_-]+\.jsonl$/.test(f)).sort()) {
+    const [app, coll] = f.replace(/\.jsonl$/, "").split("__");
+    let n = 0;
+    for (const line of fs.readFileSync(path.join(dbDir, f), "utf8").split("\n")) {
+      if (!line.trim()) continue;
+      const r = JSON.parse(line);
+      if (r && r.id && r.data) { put(`apps/${app}/${coll}/${r.id}`, r.data, r.updatedAt); n++; }
+    }
+    log("seed", f, n);
   }
-  for (const p of ["waja", "jasara"]) {
-    const st = readJson(path.join(SEED_DIR, p + "-state.json"), null);
-    if (st) { put(`apps/${p}/state/main`, st); log("seed", p + "-state.json"); }
+  /* data/state/<app>.json : حالة الأنظمة اللي بتحفظ كل بياناتها في مستند واحد (وجا، جسارة) */
+  const stDir = path.join(SEED_DIR, "state");
+  for (const f of (fs.existsSync(stDir) ? fs.readdirSync(stDir) : []).filter(f => /^[a-z0-9-]+\.json$/.test(f))) {
+    const st = readJson(path.join(stDir, f), null);
+    if (st) { put(`apps/${f.replace(/\.json$/, "")}/state/main`, st); log("seed state", f); }
+  }
+  /* data/blobs/<id> (+ <id>.type) : المرفقات */
+  const blDir = path.join(SEED_DIR, "blobs");
+  for (const f of (fs.existsSync(blDir) ? fs.readdirSync(blDir) : []).filter(f => /^[a-f0-9]{16,64}(\.type)?$/.test(f))) {
+    if (!fs.existsSync(path.join(BLOB_DIR, f))) fs.copyFileSync(path.join(blDir, f), path.join(BLOB_DIR, f));
   }
   atomicWrite(DB_FILE, JSON.stringify(DB));
 }
@@ -157,8 +165,9 @@ function canWrite(u, p) {
   }
   if (app === "banks") return isOwner(u);
   if (app === "expenses") return coll === "settings" ? isOwner(u) : isWriter(u);
-  if ((app === "waja" || app === "jasara") && coll === "state") return isWriter(u);
-  return false;
+  if (app === "_import") return false;
+  /* أي نظام تاني (وجا، جسارة، الضيافة، المقاول، أرامكو، وأي نظام جديد): المالك والمدير */
+  return isWriter(u);
 }
 
 /* ---------------- realtime (SSE) ---------------- */
@@ -230,43 +239,6 @@ function riyadhStamp(d) {
   const t = new Date((d || new Date()).getTime() + 3 * 3600e3).toISOString();
   return t.slice(0, 10) + "-" + t.slice(11, 13) + t.slice(14, 16);
 }
-function csv(rows) {
-  const cell = v => { const s = v == null ? "" : String(v); return /[",\n\r]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; };
-  return "﻿" + rows.map(r => r.map(cell).join(",")).join("\r\n") + "\r\n";
-}
-function collection(prefix) {
-  const out = [];
-  for (const [k, v] of Object.entries(DB.docs)) if (k.startsWith(prefix + "/") && segs(k).length === segs(prefix).length + 1) out.push({ id: segs(k).pop(), data: v.data });
-  return out.sort((a, b) => String(a.id).localeCompare(String(b.id)));
-}
-function readableExports() {
-  const files = [];
-  const days = collection("apps/banks/days");
-  const bankRows = [["التاريخ", "البنك", "الشركة", "الرصيد"]];
-  const dedRows = [["التاريخ", "البيان", "المبلغ"]];
-  days.forEach(d => { (d.data.rows || []).forEach(r => bankRows.push([d.data.date, r.bank, r.company, r.amount])); (d.data.deductions || []).forEach(x => dedRows.push([d.data.date, x.label, x.amount])); });
-  files.push({ name: "excel/البنوك-الأرصدة.csv", data: csv(bankRows) }, { name: "excel/البنوك-الالتزامات.csv", data: csv(dedRows) });
-  const reps = collection("apps/expenses/reports");
-  const exRows = [["التاريخ", "حالة الطلب", "البيان", "المبلغ", "القرار", "تم السداد", "تاريخ السداد", "ملاحظة", "المرفقات"]];
-  const DEC = { approved: "معتمد", rejected: "مرفوض", pending: "قيد المراجعة" };
-  const ST = { draft: "مسودة", submitted: "بانتظار الاعتماد", approved: "معتمد", rejected: "مرفوض" };
-  reps.forEach(r => (r.data.items || []).forEach(it => exRows.push([r.data.date, ST[r.data.status] || r.data.status, it.desc, it.amount, DEC[it.decision] || it.decision, it.paid ? "نعم" : "", it.paidAt || "", it.note, (it.files || []).map(f => f.name).join(" | ")])));
-  files.push({ name: "excel/سداد-المصروفات.csv", data: csv(exRows) });
-  for (const [app, label] of [["waja", "وجا"], ["jasara", "جسارة"]]) {
-    const st = DB.docs[`apps/${app}/state/main`];
-    let s = null; try { s = st && JSON.parse(st.data.json); } catch {}
-    if (!s || !Array.isArray(s.projects)) continue;
-    const eRows = [["المشروع", "التاريخ", "الدافع", "المورد", "البيان", "المبلغ", "ضريبة", "ملاحظات"]];
-    const pRows = [["المشروع", "العميل", "قيمة العقد", "التاريخ", "الدفعة المحصّلة", "ملاحظة"]];
-    s.projects.forEach(p => {
-      (p.expenses || []).forEach(e => eRows.push([p.name, e.date, e.payer, e.supplier, e.desc, e.amount, e.vat ? "نعم" : "", e.notes]));
-      (p.payments || []).forEach(x => pRows.push([p.name, p.client, p.value, x.date, x.amount, x.note]));
-      if (!(p.payments || []).length) pRows.push([p.name, p.client, p.value, "", "", ""]);
-    });
-    files.push({ name: `excel/${label}-المصروفات.csv`, data: csv(eRows) }, { name: `excel/${label}-المشاريع-والدفعات.csv`, data: csv(pRows) });
-  }
-  return files;
-}
 function buildBackup() {
   const entries = [];
   const blobs = fs.readdirSync(BLOB_DIR).filter(f => /^[a-f0-9]{16,64}(\.type)?$/.test(f));
@@ -280,7 +252,7 @@ function buildBackup() {
   entries.push({ name: "db.json", data: JSON.stringify(DB) });
   entries.push({ name: "users.json", data: JSON.stringify(USERS, null, 1) });
   for (const f of blobs) entries.push({ name: "blobs/" + f, data: fs.readFileSync(path.join(BLOB_DIR, f)) });
-  for (const f of readableExports()) entries.push(f);
+  for (const f of readableExports(DB.docs)) entries.push(f);
   return createZip(entries);
 }
 function writeBackupFile(kind) {
@@ -306,12 +278,14 @@ function autoBackupTick() {
 function restoreBackup(buf) {
   let z;
   try { z = readZip(buf, MAX_RESTORE); } catch (e) { throw Object.assign(new Error("الملف مش ملف ZIP صالح لنسخة احتياطية"), { status: 400 }); }
-  let man, db, users;
-  try { man = JSON.parse(z.get("manifest.json")); db = JSON.parse(z.get("db.json")); users = JSON.parse(z.get("users.json")); }
+  let man, db, users = null;
+  try { man = JSON.parse(z.get("manifest.json")); db = JSON.parse(z.get("db.json")); if (z.has("users.json")) users = JSON.parse(z.get("users.json")); }
   catch { throw Object.assign(new Error("الملف مش نسخة احتياطية من أنظمة بنار"), { status: 400 }); }
   if (!man || man.app !== "banar-systems") throw Object.assign(new Error("الملف مش نسخة احتياطية من أنظمة بنار"), { status: 400 });
   if (!db || typeof db.docs !== "object") throw Object.assign(new Error("بيانات النسخة غير مكتملة"), { status: 400 });
-  if (!Array.isArray(users) || !users.some(u => u && u.role === "owner" && u.hash && u.salt)) throw Object.assign(new Error("النسخة لا تحتوي على حساب مالك"), { status: 400 });
+  /* نسخة "بيانات فقط" (مثلاً منقولة من روابط Claude): بتحدّث بيانات الأنظمة وتسيب الحسابات كما هي */
+  const dataOnly = man.kind === "data" || !users;
+  if (!dataOnly && !(Array.isArray(users) && users.some(u => u && u.role === "owner" && u.hash && u.salt))) throw Object.assign(new Error("النسخة لا تحتوي على حساب مالك"), { status: 400 });
   writeBackupFile("before-restore");
   let files = 0;
   for (const [name, data] of z) {
@@ -319,11 +293,20 @@ function restoreBackup(buf) {
     if (m) { fs.writeFileSync(path.join(BLOB_DIR, m[1]), data); if (!m[1].endsWith(".type")) files++; }
   }
   clearTimeout(saveTimer);
-  DB = db; DB.epoch = crypto.randomBytes(6).toString("hex"); atomicWrite(DB_FILE, JSON.stringify(DB));
-  USERS = users; saveUsers();
+  if (dataOnly) {
+    const keep = {};
+    for (const [k, v] of Object.entries(DB.docs)) if (k.startsWith("apps/portal/data/users/")) keep[k] = v; // "تمت المراجعة" لكل شخص
+    const docs = {};
+    for (const [k, v] of Object.entries(db.docs)) if (k.startsWith("apps/") && !k.startsWith("apps/portal/data/users/") && v && typeof v.data === "object") docs[k] = v;
+    DB = { docs: Object.assign(docs, keep), seededAt: DB.seededAt, restoredFrom: man.source || "data" };
+  } else {
+    DB = db;
+  }
+  DB.epoch = crypto.randomBytes(6).toString("hex"); atomicWrite(DB_FILE, JSON.stringify(DB));
+  if (!dataOnly) { USERS = users; saveUsers(); }
   log("restored backup from", man.createdAt, "docs", Object.keys(DB.docs).length, "files", files);
   for (const c of clients) c.res.write(`data: ${JSON.stringify({ path: "*" })}\n\n`);
-  return { createdAt: man.createdAt, documents: Object.keys(DB.docs).length, users: USERS.length, files };
+  return { createdAt: man.createdAt, documents: Object.keys(DB.docs).length, users: USERS.length, files, dataOnly };
 }
 setTimeout(autoBackupTick, 5000).unref();
 setInterval(autoBackupTick, 3600e3).unref();

@@ -97,6 +97,13 @@ button{cursor:pointer}
 .row{display:grid;grid-template-columns:38px 1fr 170px 210px;gap:16px;padding:16px 0;border-bottom:1px solid var(--line);align-items:start}
 .row.head{padding:12px 0;font-size:12.5px;color:var(--muted);font-weight:500;border-bottom:1.5px solid var(--line-2)}
 .reviewer .row{grid-template-columns:38px 1fr 150px 230px}
+.idx-col{display:flex;flex-direction:column;align-items:center;gap:4px}
+.mv{display:flex;flex-direction:column;gap:2px}
+.mv button{width:28px;height:22px;border:1px solid var(--line);background:#fff;border-radius:6px;color:var(--green);font-size:10px;line-height:1;padding:0;display:grid;place-items:center}
+.mv button:hover:not(:disabled){background:var(--green-soft);border-color:#b9cdc1}
+.mv button:disabled{opacity:.3;cursor:default}
+.row.moved{animation:mvflash 1s ease}
+@keyframes mvflash{0%{background:var(--gold-soft)}100%{background:transparent}}
 .row .idx{width:28px;height:28px;border-radius:8px;background:var(--sand);display:grid;place-items:center;font-size:13px;color:var(--muted);font-weight:600;margin-top:2px}
 .row.st-approved .idx{background:var(--green-soft);color:var(--green)}
 .row.st-rejected .idx{background:var(--red-soft);color:var(--red)}
@@ -135,18 +142,59 @@ textarea.note{font-size:13px;min-height:36px;resize:vertical;padding:6px 10px}
 .dchip{display:inline-flex;align-items:center;gap:5px;font-size:12.5px;font-weight:600;padding:3px 10px;border-radius:999px;background:#eef0ee;color:#59625d;width:max-content}
 .dchip.approved{background:var(--green-soft);color:var(--green)}
 .dchip.rejected{background:var(--red-soft);color:var(--red)}
+.trtag{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:600;padding:3px 10px;border-radius:999px;background:#e8eef6;color:#2d4f7c;margin-bottom:6px}
+.trtag small{font-weight:400;opacity:.85}
+.tr-head{font-weight:600;color:#2d4f7c;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.tr-head .arrow{color:var(--gold);font-weight:700}
+.tr-fields{display:grid;grid-template-columns:1fr auto 1fr;gap:8px;align-items:center;margin-bottom:8px}
+.tr-fields .arrow{color:var(--gold);font-weight:700}
+.row.is-tr{background:linear-gradient(90deg,transparent,rgba(45,79,124,.035))}
+.row.is-tr .idx{background:#e8eef6;color:#2d4f7c}
+.row.is-tr .amt-text{color:#2d4f7c}
+.totals .t.tr .v{color:#c9dbf2}
+.newchip{display:inline-flex;font-size:11.5px;font-weight:600;padding:2px 9px;border-radius:999px;background:var(--gold);color:#fff;width:max-content;margin-bottom:6px}
 .paybox{display:inline-flex;align-items:center;gap:7px;margin-top:8px;padding:5px 11px 5px 9px;border-radius:9px;border:1.5px dashed #b9cdc1;background:#fff;color:var(--green);font-size:13px;font-weight:500;cursor:pointer;user-select:none}
 .paybox:hover{background:var(--green-soft)}
 .paybox .box{width:18px;height:18px;border-radius:5px;border:1.5px solid var(--green-2);display:grid;place-items:center;font-size:12px;line-height:1;color:#fff;background:#fff;flex:none}
 .paybox.on{border-style:solid;border-color:var(--green);background:var(--green);color:#fff}
 .paybox.on .box{background:#fff;color:var(--green);border-color:#fff}
 .paybox .when{font-weight:400;font-size:11.5px;opacity:.85}
+.flags{display:flex;flex-direction:column;align-items:flex-start;gap:6px;margin-top:8px}
+.flags .paybox,.flags .paidchip{margin-top:0}
+.paybox .txt{display:flex;flex-direction:column;align-items:flex-start;line-height:1.35;text-align:right}
+.paybox .txt .when{font-size:11px}
+.projchip{display:inline-flex;align-items:center;gap:6px;margin-top:8px;font-size:12.5px;padding:3px 10px;border-radius:8px;background:#f1ece2;color:#6b5428;border:1px solid #e5dccb}
+.projchip b{font-weight:600}
+.projchip button{border:none;background:none;color:var(--muted);padding:0 2px;font-size:12px}
+.proj-in{display:flex;gap:6px;align-items:center;margin-top:8px;max-width:340px}
+.proj-in input{flex:1}
+.proj-field{display:flex;align-items:center;gap:8px;margin-top:8px}
+.proj-field label{font-size:12.5px;color:var(--muted);white-space:nowrap}
+.proj-field input{max-width:260px;padding:6px 10px;font-size:13.5px}
 .paidchip{display:inline-flex;align-items:center;gap:5px;margin-top:6px;font-size:12px;font-weight:600;padding:3px 10px;border-radius:999px;background:var(--green);color:#fff;width:max-content}
 .row.paid .idx{background:var(--green);color:#fff}
 .totals .t.paid .v{color:#fff}
 .totals .t.rem .v{color:#f1dcae}
 .mnote{font-size:13px;background:var(--gold-soft);border-inline-start:3px solid var(--gold);padding:6px 10px;border-radius:6px;white-space:pre-wrap;color:#5c4a24}
 .mnote b{font-weight:600}
+.bd{margin-top:8px;border:1px solid var(--line);border-radius:10px;background:#fff;font-size:13.5px;overflow:hidden}
+.bd summary{display:flex;align-items:center;gap:10px;padding:7px 12px;cursor:pointer;background:var(--sand);list-style:none}
+.bd summary::-webkit-details-marker{display:none}
+.bd summary::before{content:"▸";color:var(--gold);font-size:12px;transition:transform .15s}
+.bd[open] summary::before{transform:rotate(90deg)}
+.bd .bd-t{font-weight:600;color:var(--green);flex:1}
+.bd .bd-t small{font-weight:400;color:var(--muted)}
+.bd .bd-s{font-weight:600}
+.bd table{width:100%;border-collapse:collapse}
+.bd td{padding:5px 12px;border-top:1px solid var(--line)}
+.bd .bd-i,.bd-ed .bd-i{width:28px;color:var(--muted);font-size:12px}
+.bd .bd-a{text-align:left;white-space:nowrap;font-weight:500;width:1%}
+.bd .bd-tot td{background:var(--green-soft);font-weight:600;color:var(--green)}
+.bd-warn{padding:6px 12px;background:var(--amber-soft);color:var(--amber);font-size:12.5px;border-top:1px solid var(--line)}
+.bd-ed{width:100%;border-collapse:collapse}
+.bd-ed th{font-size:12.5px;color:var(--muted);font-weight:500;text-align:right;padding:4px 4px 8px}
+.bd-ed td{padding:3px 4px}
+.bd-ed input.field{padding:6px 9px}
 
 .add-row{padding:14px 0 6px}
 .totals{margin:6px 26px 0;padding:16px 18px;background:var(--green);color:#fff;border-radius:12px;display:flex;gap:24px;flex-wrap:wrap;align-items:center}
@@ -210,7 +258,7 @@ pre.mail{white-space:pre-wrap;font-family:inherit;background:#fff;border:1px sol
 .vbody{direction:ltr;flex:1;overflow:auto;padding:20px 12px 40px;display:flex;flex-direction:column;align-items:center;gap:14px}
 .vbody canvas,.vbody img{max-width:100%;height:auto;background:#fff;box-shadow:0 8px 30px -10px rgba(0,0,0,.5);border-radius:4px}
 .vmsg{color:#e8efe9;margin-top:60px;text-align:center;font-size:15px}
-#toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%) translateY(20px);background:var(--green-ink);color:#fff;padding:10px 18px;border-radius:10px;font-size:14px;opacity:0;pointer-events:none;transition:.25s;z-index:60;box-shadow:0 10px 30px -10px rgba(0,0,0,.4)}
+#toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%) translateY(20px);background:var(--green-ink);color:#fff;padding:10px 18px;border-radius:10px;font-size:14px;opacity:0;pointer-events:none;transition:.25s;z-index:80;box-shadow:0 10px 30px -10px rgba(0,0,0,.4)}
 #toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
 #toast.err{background:var(--red)}
 
@@ -288,7 +336,7 @@ pre.mail{white-space:pre-wrap;font-family:inherit;background:#fff;border:1px sol
 <div class="modal" id="modal" hidden><div class="mbox" id="mbox"></div></div>
 <div class="viewer" id="viewer" hidden>
   <div class="vbar"><span class="vname" id="vName"></span><span class="vinfo" id="vInfo"></span>
-    <button id="vZoomOut" title="تصغير">−</button><button id="vZoomIn" title="تكبير">+</button><button id="vClose">✕ إغلاق</button></div>
+    <button id="vDl" title="تنزيل الملف" hidden>⬇ تنزيل</button><button id="vZoomOut" title="تصغير">−</button><button id="vZoomIn" title="تكبير">+</button><button id="vClose">✕ إغلاق</button></div>
   <div class="vbody" id="vBody"></div>
 </div>
 <div id="toast" role="status" aria-live="polite"></div>
@@ -328,9 +376,29 @@ $("#modal").addEventListener("click", e => { if(e.target.id==="modal") closeModa
 document.addEventListener("keydown", e => { if(e.key==="Escape" && !$("#modal").hidden) closeModal(); });
 
 /* ---------- helpers ---------- */
-const paidSum = items => (items||[]).filter(i=>i.decision==="approved"&&i.paid).reduce((a,i)=>a+(Number(i.amount)||0),0);
-const totalOf = items => (items||[]).reduce((a,i)=>a+(Number(i.amount)||0),0);
-const sumBy = (items, d) => (items||[]).filter(i=>i.decision===d).reduce((a,i)=>a+(Number(i.amount)||0),0);
+const isTr = i => i && i.kind==="transfer";
+const exp = items => (items||[]).filter(i=>!isTr(i));
+const trs = items => (items||[]).filter(isTr);
+const amt = list => list.reduce((a,i)=>a+(Number(i.amount)||0),0);
+const paidSum = items => amt(exp(items).filter(i=>i.decision==="approved"&&i.paid));
+const totalOf = items => amt(exp(items));
+const sumBy = (items, d) => amt(exp(items).filter(i=>i.decision===d));
+const trTotal = items => amt(trs(items));
+const trSumBy = (items, d) => amt(trs(items).filter(i=>i.decision===d));
+const trLabel = i => `تغذية حساب من ${i.from||"…"} إلى ${i.to||"…"}`;
+const FLAGS = (it) => [
+  {k:"paid",  on: isTr(it)?"تم التحويل":"تم السداد", off: isTr(it)?"تم التحويل؟":"تم السداد؟"},
+  {k:"entry", on:"تم عمل القيد", off:"تم عمل القيد؟"},
+  ...(!isTr(it) && it.project ? [{k:"projCost", on:"أُضيف لتكلفة المشروع", off:"أُضيف لتكلفة المشروع؟"}] : [])
+];
+function flagToggles(it){
+  return `<div class="flags">${FLAGS(it).map(f=>`<button class="paybox ${it[f.k]?"on":""}" data-flag="${f.k}" data-id="${esc(it.id)}"><span class="box">${it[f.k]?"✓":""}</span><span class="txt">${it[f.k]?f.on:f.off}${it[f.k]&&it[f.k+"At"]?`<span class="when">${esc(when(it[f.k+"At"]))}</span>`:""}</span></button>`).join("")}</div>`;
+}
+function flagChips(it){
+  const on=FLAGS(it).filter(f=>it[f.k]); if(!on.length) return "";
+  return `<div class="flags">${on.map(f=>`<span class="paidchip" title="${esc(when(it[f.k+"At"]))}">✓ ${f.on}</span>`).join("")}</div>`;
+}
+const flagsDone = it => FLAGS(it).every(f=>it[f.k]);
 const isPrep = () => S.mode==="preparer";
 const reportRef = d => S.db.doc("reports/"+d);
 function blankReport(date){ return { date, subject:"سداد مصروفات", status:"draft", round:0, items:[], review:null, createdAt:new Date().toISOString(), updatedAt:new Date().toISOString() }; }
@@ -388,7 +456,7 @@ function renderDays(){
     <li class="day ${r.date===S.current?"on":""}" data-d="${esc(r.date)}">
       <span class="dot ${esc(r.status)}"></span>
       <div class="d-main"><div class="d-date"><span class="num">${esc(slash(r.date))}</span></div>
-      <div class="d-sub">${esc(weekday(r.date))} · ${esc((STATUS[r.status]||STATUS.draft).t)}${(()=>{ const ap=(r.items||[]).filter(i=>i.decision==="approved"); if(!ap.length||r.status==="submitted"||r.status==="draft") return ""; const pd=ap.filter(i=>i.paid).length; return pd===ap.length?" · ✓ مسدد":pd?` · مسدد ${pd}/${ap.length}`:""; })()}</div></div>
+      <div class="d-sub">${esc(weekday(r.date))} · ${esc((STATUS[r.status]||STATUS.draft).t)}${(()=>{ const ap=(r.items||[]).filter(i=>i.decision==="approved"); if(!ap.length||r.status==="submitted"||r.status==="draft") return ""; const pd=ap.filter(i=>i.paid).length, en=ap.filter(i=>i.entry).length; if(ap.every(flagsDone)) return " · ✓ مكتمل"; return (pd===ap.length?" · ✓ مسدد":pd?` · مسدد ${pd}/${ap.length}`:"")+(en?` · قيود ${en}/${ap.length}`:""); })()}</div></div>
       <div class="d-sub">${fmt(totalOf(r.items))}</div>
     </li>`).join("");
   ul.querySelectorAll(".day").forEach(li => li.onclick = () => go(li.dataset.d));
@@ -455,7 +523,7 @@ function showVersion(v){
   const rows = its.map((it,i)=>`
     <div class="row st-${esc(it.decision)}">
       <div class="idx">${i+1}</div>
-      <div><div class="desc-text">${esc(it.desc)}</div>${filesHtml(it,false)}</div>
+      <div><div class="desc-text">${esc(it.desc)}</div>${bdHtml(it,false)}${filesHtml(it,false)}</div>
       <div class="c-amt"><div class="amt-text">${money(it.amount)}</div></div>
       <div class="c-dec">${decChip(it.decision)}${it.note?`<div class="mnote" style="margin-top:6px">${esc(it.note)}</div>`:""}</div>
     </div>`).join("");
@@ -490,7 +558,7 @@ async function fillNames(root){
 function filesHtml(it, editable){
   const fs=it.files||[];
   const chips = fs.map(f => {
-    const url=__blob(f.id);
+    const url="/_blob/"+encodeURIComponent(f.id);
     const isImg=/^image\//.test(f.type||"");
     const ic = isImg ? `<img class="thumb" src="${url}" alt="" loading="lazy">` : `<span class="ficon">${/pdf/.test(f.type||"")?"PDF":"FILE"}</span>`;
     return `<a class="file" href="${url}" data-view="${esc(f.id)}" data-vname="${esc(f.name||"مرفق")}" data-vtype="${esc(f.type||"")}" title="${esc(f.name)}">${ic}<span class="fname">${esc(f.name||"مرفق")}</span>${editable?`<button class="x" data-rmfile="${esc(f.id)}" title="إزالة">×</button>`:""}</a>`;
@@ -524,14 +592,92 @@ picker.onchange = async () => {
   render();
 };
 
+/* ---------- breakdown table (جدول تفصيلي للبند) ---------- */
+const bdList = it => (it && Array.isArray(it.breakdown)) ? it.breakdown : [];
+const bdSum = it => bdList(it).reduce((a,r)=>a+(Number(r.amount)||0),0);
+function bdHtml(it, editable){
+  if(isTr(it)) return "";
+  const L=bdList(it);
+  if(!L.length) return editable ? `<div class="files"><button class="attach-btn" data-bd="${esc(it.id)}">📋 إضافة جدول تفصيلي</button></div>` : "";
+  const sum=bdSum(it), diff=Math.round(((Number(it.amount)||0)-sum)*100)/100;
+  return `<details class="bd" ${L.length<=8?"open":""}><summary><span class="bd-t">📋 جدول تفصيلي <small>(${L.length} ${L.length<=10&&L.length>2?"بنود":"بند"})</small></span><span class="bd-s">${money(sum)}</span>${editable?`<button class="btn link" data-bd="${esc(it.id)}" style="font-size:12.5px;padding:0 4px">✎ تعديل</button>`:""}</summary>
+    <table><tbody>${L.map((r,i)=>`<tr><td class="bd-i">${i+1}</td><td>${esc(r.desc)}</td><td class="bd-a"><span class="num">${fmt(r.amount)}</span></td></tr>`).join("")}
+    <tr class="bd-tot"><td></td><td>الإجمالي</td><td class="bd-a"><span class="num">${fmt(sum)}</span></td></tr></tbody></table>
+    ${Math.abs(diff)>=0.01?`<div class="bd-warn">⚠ إجمالي الجدول لا يساوي مبلغ البند (الفرق <span class="num">${fmt(diff)}</span> ريال)</div>`:""}</details>`;
+}
+function bdEditor(itemId){
+  const d=S.draft; const it=d && d.items.find(x=>x.id===itemId); if(!it) return;
+  let rows = bdList(it).map(r=>({id:r.id||rid(),desc:r.desc||"",amount:r.amount||""}));
+  if(!rows.length) rows=[{id:rid(),desc:"",amount:""},{id:rid(),desc:"",amount:""},{id:rid(),desc:"",amount:""}];
+  const sugg=[...new Set(S.days.flatMap(r=>(r.items||[]).flatMap(i=>bdList(i).map(x=>x.desc))).filter(Boolean))].slice(0,300);
+  openModal(`<div class="mhead"><h3>📋 جدول تفصيلي للبند</h3><button class="icon-btn" data-close>✕</button></div>
+  <div class="mbody">
+    <div class="d-sub" style="margin-bottom:10px">${esc(firstLine(it.desc))||"البند"} — اكتب كل مصروف في سطر (مثال: شقة قرطبة كهرباء — 50)</div>
+    <table class="bd-ed"><thead><tr><th>#</th><th>البيان</th><th>المبلغ</th><th></th></tr></thead><tbody id="bdBody"></tbody></table>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;align-items:center"><button class="btn sm" id="bdAdd">+ سطر</button><button class="btn sm" id="bdPasteT">📋 لصق من إكسل</button><span class="sp" style="flex:1"></span><b>الإجمالي: <span id="bdTot"></span></b></div>
+    <div id="bdPasteBox" hidden style="margin-top:10px"><textarea class="field" id="bdPaste" rows="4" placeholder="الصق عمودين من إكسل (البيان ثم المبلغ)، أو اكتب كل سطر: شقة قرطبة كهرباء 50"></textarea><button class="btn sm primary" id="bdPasteGo" style="margin-top:6px">إضافة الأسطر</button></div>
+    <label style="display:flex;gap:8px;align-items:center;font-size:14px;margin-top:14px"><input type="checkbox" id="bdSet" checked> اجعل مبلغ البند = إجمالي الجدول</label>
+    <datalist id="bdSugg">${sugg.map(x=>`<option value="${esc(x)}">`).join("")}</datalist>
+  </div>
+  <div class="mfoot"><button class="btn primary" id="bdSave">حفظ الجدول</button>${bdList(it).length?`<button class="btn danger" id="bdDel">حذف الجدول</button>`:""}<button class="btn" data-close>إلغاء</button></div>`, true);
+  const toN = v => { const s=String(v??"").replace(/[٠-٩]/g,c=>"٠١٢٣٤٥٦٧٨٩".indexOf(c)).replace(/[٫]/g,".").replace(/[^\d.\-]/g,""); return s===""||s==="-"?0:Number(s)||0; };
+  const tot = () => { $("#bdTot").innerHTML=money(rows.reduce((a,r)=>a+toN(r.amount),0)); };
+  const draw = focusId => {
+    $("#bdBody").innerHTML = rows.map((r,i)=>`<tr><td class="bd-i">${i+1}</td><td><input class="field" data-bdd="${r.id}" list="bdSugg" value="${esc(r.desc)}" placeholder="مثال: شقة قرطبة كهرباء"></td><td style="width:140px"><input class="field" data-bda="${r.id}" inputmode="decimal" value="${esc(r.amount)}" placeholder="0" style="direction:ltr;text-align:left"></td><td style="width:34px"><button class="icon-btn" data-bdx="${r.id}" title="حذف السطر">🗑</button></td></tr>`).join("");
+    $("#bdBody").querySelectorAll("[data-bdd]").forEach(el=>el.oninput=()=>{ const r=rows.find(x=>x.id===el.dataset.bdd); if(r) r.desc=el.value; });
+    $("#bdBody").querySelectorAll("[data-bda]").forEach(el=>{ el.oninput=()=>{ const r=rows.find(x=>x.id===el.dataset.bda); if(r) r.amount=el.value; tot(); };
+      el.onkeydown=e=>{ if(e.key==="Enter"){ e.preventDefault(); const i=rows.findIndex(x=>x.id===el.dataset.bda); if(i===rows.length-1){ const n={id:rid(),desc:"",amount:""}; rows.push(n); draw(n.id); } else { const nx=$(`[data-bdd="${rows[i+1].id}"]`); if(nx) nx.focus(); } } }; });
+    $("#bdBody").querySelectorAll("[data-bdx]").forEach(b=>b.onclick=()=>{ rows=rows.filter(x=>x.id!==b.dataset.bdx); if(!rows.length) rows.push({id:rid(),desc:"",amount:""}); draw(); });
+    tot(); if(focusId){ const f=$(`[data-bdd="${focusId}"]`); if(f) f.focus(); }
+  };
+  draw();
+  $("#bdAdd").onclick=()=>{ const n={id:rid(),desc:"",amount:""}; rows.push(n); draw(n.id); };
+  $("#bdPasteT").onclick=()=>{ const b=$("#bdPasteBox"); b.hidden=!b.hidden; if(!b.hidden) $("#bdPaste").focus(); };
+  $("#bdPasteGo").onclick=()=>{
+    const add=$("#bdPaste").value.split(/\r?\n/).map(l=>l.trim()).filter(Boolean).map(l=>{
+      const cells=l.split("\t").map(x=>x.trim()).filter(Boolean); let desc, amount;
+      if(cells.length>1){ const ni=cells.findIndex((c,i)=>i>0 && /\d/.test(c) && toN(c)!==0); if(ni>0){ amount=toN(cells[ni]); desc=cells.filter((c,i)=>i!==ni).join(" - "); } }
+      if(amount===undefined){ const m=/^(.*?)[\s:\-–—]*([\d٠-٩][\d٠-٩,.٫]*)\s*(ريال|ر\.?س|SAR)?\s*$/i.exec(l); if(m && m[1].trim()){ desc=m[1].trim(); amount=toN(m[2]); } else { desc=l; amount=""; } }
+      return {id:rid(),desc,amount:amount===""?"":String(amount)};
+    });
+    if(!add.length) return;
+    rows = rows.filter(r=>String(r.desc).trim()||toN(r.amount)).concat(add);
+    $("#bdPaste").value=""; $("#bdPasteBox").hidden=true; draw(); toast(`أُضيف ${add.length} سطر`);
+  };
+  const apply = async list => {
+    if(it.decision==="rejected" && d.round>0){ it.decision="pending"; it.wasDecided=true; }
+    if(list.length) it.breakdown=list; else delete it.breakdown;
+    if(list.length && $("#bdSet").checked) it.amount=Math.round(list.reduce((a,r)=>a+r.amount,0)*100)/100;
+    closeModal(); render(); await writeNow({items:d.items});
+  };
+  $("#bdSave").onclick=()=>{
+    const list=rows.map(r=>({id:r.id,desc:String(r.desc||"").trim(),amount:toN(r.amount)})).filter(r=>r.desc||r.amount);
+    if(list.some(r=>!r.desc)){ toast("فيه سطر بمبلغ من غير بيان", true); return; }
+    apply(list).then(()=>toast(list.length?"تم حفظ الجدول التفصيلي":"تم حذف الجدول"));
+  };
+  const del=$("#bdDel"); if(del) del.onclick=()=>{ if(!del.dataset.armed){ del.dataset.armed="1"; del.textContent="تأكيد الحذف؟"; return; } apply([]).then(()=>toast("تم حذف الجدول")); };
+}
+document.addEventListener("click", e=>{ const b=e.target.closest && e.target.closest("[data-bd]"); if(!b) return; e.preventDefault(); e.stopPropagation(); bdEditor(b.dataset.bd); });
+
 /* ---------- attachment viewer (in-page) ---------- */
-let pdfLibP=null, vToken=0, vZoom=1, vDoc=null;
+let pdfLibP=null, vToken=0, vZoom=1, vDoc=null, vFile=null, dlP=null;
+const getDl = () => dlP || (dlP = claude.use("downloads").catch(()=>null));
+$("#vDl").onclick = async () => {
+  if(!vFile) return;
+  const dl = await getDl(); if(!dl){ toast("التنزيل غير متاح في هذا العرض", true); return; }
+  try{ await dl.save({filename:vFile.name, data:vFile.blob}); }
+  catch(e){
+    const c=e&&e.code;
+    if(c==="declined") return;
+    toast(c==="rate_limited"?"انتظر لحظة ثم أعد المحاولة": c==="host_unavailable"?"افتح الصفحة من المتصفح أو الكمبيوتر لتنزيل الملف":"تعذّر تنزيل الملف", true);
+  }
+};
 function loadPdfLib(){
   if(pdfLibP) return pdfLibP;
   pdfLibP = import("./pdf.min.mjs").then(lib=>{ lib.GlobalWorkerOptions.workerSrc="./pdf.worker.min.mjs"; return lib; }).catch(e=>{ pdfLibP=null; throw e; });
   return pdfLibP;
 }
-function closeViewer(){ vToken++; $("#viewer").hidden=true; $("#vBody").innerHTML=""; if(vDoc){ try{vDoc.destroy();}catch{} vDoc=null; } document.body.style.overflow=""; }
+function closeViewer(){ vFile=null; $("#vDl").hidden=true; vToken++; $("#viewer").hidden=true; $("#vBody").innerHTML=""; if(vDoc){ try{vDoc.destroy();}catch{} vDoc=null; } document.body.style.overflow=""; }
 $("#vClose").onclick=closeViewer;
 $("#viewer").addEventListener("click", e=>{ if(e.target.id==="vBody") closeViewer(); });
 document.addEventListener("keydown", e=>{ if(e.key==="Escape" && !$("#viewer").hidden){ e.stopImmediatePropagation(); closeViewer(); } }, true);
@@ -556,10 +702,14 @@ async function openViewer(id, name, type){
   $("#viewer").hidden=false; document.body.style.overflow="hidden";
   const isPdf=/pdf/i.test(type)||/\.pdf$/i.test(name||"");
   $("#vZoomIn").hidden=$("#vZoomOut").hidden=!isPdf;
+  vFile=null; $("#vDl").hidden=true;
   try{
-    const r=await fetch(__blob(id), {credentials:"same-origin"});
+    const r=await fetch("/_blob/"+encodeURIComponent(id), {credentials:"same-origin"});
     if(!r.ok) throw new Error("http "+r.status);
     const buf=await r.arrayBuffer(); if(my!==vToken) return;
+    let fname=(name||"مرفق").trim(); if(!/\.[a-z0-9]{2,5}$/i.test(fname)) fname += isPdf?".pdf":(/png/i.test(type)?".png":".jpg");
+    vFile={name:fname, blob:new Blob([buf.slice(0)])};
+    getDl().then(dl=>{ if(my===vToken && dl) $("#vDl").hidden=false; });
     if(isPdf){
       const lib=await loadPdfLib();
       vDoc=await lib.getDocument({data:new Uint8Array(buf), isEvalSupported:false}).promise; if(my!==vToken) return;
@@ -602,53 +752,72 @@ function render(){
   let banner="";
   if(st==="submitted") banner = prep
     ? `<div class="banner info"><div><div class="b-title">أُرسل للمدير ${d.submittedAt?"· "+esc(when(d.submittedAt)):""}</div><div>بانتظار المراجعة. يمكنك سحبه للتعديل قبل أن يتخذ المدير قراره.</div></div></div>`
-    : ((S.canWrite && !S.writeBlocked) ? `<div class="banner info"><div><div class="b-title">طلب اعتماد بانتظار قرارك</div><div>اعتمد أو ارفض كل بند وأضف ملاحظتك، أو اعتمد الكل دفعة واحدة، ثم اضغط «إرسال القرار».</div></div></div>`
+    : ((S.canWrite && !S.writeBlocked) ? `<div class="banner info"><div><div class="b-title">${items.some(i=>i.carried)?"مصروف إضافي بانتظار قرارك":"طلب اعتماد بانتظار قرارك"}</div><div>${items.some(i=>i.carried)?"البنود التي سبق أن قررت فيها مقفلة. قرّر على البنود المعلّمة «جديد» فقط، ثم اضغط «إرسال القرار».":"اعتمد أو ارفض كل بند وأضف ملاحظتك، أو اعتمد الكل دفعة واحدة، ثم اضغط «إرسال القرار»."}</div></div></div>`
                   : `<div class="banner warn"><div><div class="b-title">لا يمكنك اتخاذ القرار من هذا الحساب</div><div>صلاحيتك على الصفحة حالياً «عرض فقط». اطلب من مُعِدّ الطلب أن يشارك الصفحة مع إيميلك بصلاحية Contributor (مساهم)، أو Editor (محرر) إن كان حسابك من خارج المنظمة، ثم أعد فتح الرابط.</div></div></div>`);
   else if(["approved","partial","rejected"].includes(st)){
     const cls = st==="approved"?"ok":st==="rejected"?"warn":"info";
     const ttl = st==="approved"?"تم اعتماد جميع البنود":st==="rejected"?"تم رفض الطلب":"تم الاعتماد جزئياً";
     banner = `<div class="banner ${cls}"><div><div class="b-title">${ttl} ${d.review&&d.review.at?"· "+esc(when(d.review.at)):""} <span class="who" data-uid="${esc((d.review&&d.review.by)||"")}"></span></div>
       ${d.review&&d.review.note?`<div class="b-note">ملاحظة المدير: ${esc(d.review.note)}</div>`:""}
-      ${prep && st!=="approved"?`<div>يمكنك تعديل البنود المرفوضة وإعادة الإرسال؛ البنود المعتمدة تبقى مقفلة.</div>`:""}</div></div>`;
+      ${prep?`<div>${st!=="approved"?"يمكنك تعديل البنود المرفوضة وإعادة إرسالها، أو ":"يمكنك "}إضافة مصروف إضافي لنفس اليوم وإرساله للمدير؛ البنود التي اتُّخذ فيها قرار تبقى كما هي.</div>`:""}</div></div>`;
   } else if(st==="draft" && !prep) banner = `<div class="banner info"><div><div class="b-title">قيد الإعداد</div><div>لم يُرسل هذا التقرير للاعتماد بعد.</div></div></div>`;
-  else if(st==="draft" && d.round>0) banner = `<div class="banner info"><div><div class="b-title">مسودة معدّلة · الجولة ${d.round+1}</div><div>بعد التعديل اضغط «إرسال للمدير» ليُراجع البنود مجدداً.</div></div></div>`;
+  else if(st==="draft" && d.round>0) banner = `<div class="banner info"><div><div class="b-title">إضافة / تعديل · الجولة ${d.round+1}</div><div>أضف المصروف الإضافي أو عدّل البند المرفوض، ثم اضغط «إرسال للمدير». سيُرسل للمدير الجديد والمعدّل فقط، وتبقى قراراته السابقة كما هي.</div></div></div>`;
 
   const rows = items.map((it,i) => {
     const locked = editable && it.decision==="approved" && d.round>0;
+    function canEditItem(x){ return editable && !(x.decision==="approved" && d.round>0); }
+    const wasRejected = editable && it.decision==="rejected" && d.round>0;
     const canEdit = editable && !locked;
-    const c1 = canEdit
-      ? `<textarea class="desc" data-f="desc" data-id="${esc(it.id)}" rows="1" placeholder="البيان… (يمكن كتابة تفاصيل في أكثر من سطر)">${esc(it.desc)}</textarea>${filesHtml(it,true)}`
-      : `<div class="desc-text">${esc(it.desc)||'<span style="color:var(--muted)">— بدون بيان —</span>'}</div>${filesHtml(it, editable)}${locked?`<div class="lock">🔒 معتمد مسبقاً</div>`:""}`;
+    const tr = isTr(it);
+    const projEditable = prep && !S.writeBlocked && !tr && it.decision==="approved" && !canEditItem(it);
+    const projHtml = tr ? "" : (S.projEdit===it.id
+      ? `<div class="proj-in"><input class="field" id="projIn" data-proj="${esc(it.id)}" list="projNames" value="${esc(it.project||"")}" placeholder="اسم المشروع"><button class="btn sm primary" data-projsave="${esc(it.id)}">حفظ</button><button class="btn sm" data-projcancel>إلغاء</button></div>`
+      : it.project
+        ? `<div><span class="projchip">🏗 مشروع: <b>${esc(it.project)}</b>${projEditable?`<button data-projedit="${esc(it.id)}" title="تعديل المشروع">✎</button>`:""}</span></div>`
+        : (projEditable ? `<div><button class="btn link" data-projedit="${esc(it.id)}" style="font-size:12.5px;padding:6px 0 0">+ ربط بمشروع</button></div>` : ""));
+    const c1 = tr
+      ? (canEdit
+        ? `<div class="trtag">⇄ تغذية حساب <small>· للموافقة فقط، لا تُحتسب كمصروف</small></div>
+           <div class="tr-fields"><input class="field" data-f="from" data-id="${esc(it.id)}" list="coNames" value="${esc(it.from)}" placeholder="من شركة"><span class="arrow">←</span><input class="field" data-f="to" data-id="${esc(it.id)}" list="coNames" value="${esc(it.to)}" placeholder="إلى شركة"></div>
+           <textarea class="desc" data-f="desc" data-id="${esc(it.id)}" rows="1" placeholder="ملاحظة / السبب (اختياري)">${esc(it.desc)}</textarea>${filesHtml(it,true)}`
+        : `<div class="trtag">⇄ تغذية حساب <small>· لا تُحتسب كمصروف</small></div>
+           <div class="tr-head">من ${esc(it.from)} <span class="arrow">←</span> إلى ${esc(it.to)}</div>
+           ${it.desc?`<div class="desc-text" style="margin-top:4px;color:var(--muted);font-size:14px">${esc(it.desc)}</div>`:""}${filesHtml(it, editable)}${locked?`<div class="lock">🔒 معتمد مسبقاً</div>`:""}`)
+      : canEdit
+      ? `<textarea class="desc" data-f="desc" data-id="${esc(it.id)}" rows="1" placeholder="البيان… (يمكن كتابة تفاصيل في أكثر من سطر)">${esc(it.desc)}</textarea>
+         <div class="proj-field"><label>🏗 المشروع</label><input class="field" data-f="project" data-id="${esc(it.id)}" list="projNames" value="${esc(it.project||"")}" placeholder="اختياري — اسم المشروع"></div>${bdHtml(it,true)}${filesHtml(it,true)}`
+      : `<div class="desc-text">${esc(it.desc)||'<span style="color:var(--muted)">— بدون بيان —</span>'}</div>${bdHtml(it,false)}${projHtml}${filesHtml(it, editable)}${locked?`<div class="lock">🔒 معتمد مسبقاً</div>`:""}`;
     const c2 = canEdit
       ? `<div class="amt-wrap"><input class="amt" data-f="amount" data-id="${esc(it.id)}" inputmode="decimal" value="${it.amount?esc(it.amount):""}" placeholder="0"><span class="cur">ريال</span></div>`
       : `<div class="amt-text">${money(it.amount)}</div>`;
     let c3;
-    if(reviewing){
-      c3 = `<div class="decision">
+    if(reviewing && it.carried){
+      c3 = `${decChip(it.decision)}<div class="d-sub" style="margin-top:4px;font-size:12px;color:var(--muted)">قرار سابق</div>${flagChips(it)}`;
+    } else if(reviewing){
+      c3 = `${items.some(x=>x.carried)?'<span class="newchip">جديد</span>':""}<div class="decision">
         <div class="seg"><button class="ok ${it.decision==="approved"?"on":""}" data-dec="approved" data-id="${esc(it.id)}">✓ اعتماد</button><button class="no ${it.decision==="rejected"?"on":""}" data-dec="rejected" data-id="${esc(it.id)}">✕ رفض</button></div>
         <textarea class="note" data-note="${esc(it.id)}" rows="1" placeholder="ملاحظة على البند (اختياري)">${esc(it.note)}</textarea></div>`;
     } else if(canEdit){
-      c3 = `<div style="display:flex;gap:6px;align-items:center;justify-content:space-between">${st==="draft"&&d.round>0?decChip(it.decision):'<span></span>'}<button class="icon-btn" data-del="${esc(it.id)}" title="حذف البند">🗑</button></div>${it.note?`<div class="mnote" style="margin-top:6px"><b>المدير:</b> ${esc(it.note)}</div>`:""}`;
+      c3 = `<div style="display:flex;gap:6px;align-items:center;justify-content:space-between">${st==="draft"&&d.round>0?(it.decision==="pending"&&it.wasDecided?'<span class="newchip">سيُعاد إرساله</span>':it.decision==="pending"?'<span class="newchip">جديد</span>':decChip(it.decision)):'<span></span>'}<button class="icon-btn" data-del="${esc(it.id)}" title="حذف البند">🗑</button></div>${wasRejected?`<div class="d-sub" style="font-size:12px;color:var(--muted);margin-top:6px">لن يُرسل مجدداً إلا إذا عدّلته أو <button class="btn link" data-resend="${esc(it.id)}" style="font-size:12px;padding:0">أعدت إرساله كما هو</button>، أو احذفه.</div>`:""}${it.note?`<div class="mnote" style="margin-top:6px"><b>المدير:</b> ${esc(it.note)}</div>`:""}`;
     } else {
       const showDec = st!=="draft" || d.round>0;
-      const canPay = prep && !S.writeBlocked && it.decision==="approved" && st!=="submitted";
-      const payHtml = canPay
-        ? `<div><button class="paybox ${it.paid?"on":""}" data-pay="${esc(it.id)}" title="${it.paid?"إلغاء علامة السداد":"تحديد البند كمسدد"}"><span class="box">${it.paid?"✓":""}</span>${it.paid?"تم السداد":"تم السداد؟"}${it.paid&&it.paidAt?` <span class="when">${esc(when(it.paidAt))}</span>`:""}</button></div>`
-        : (it.paid ? `<div><span class="paidchip">✓ تم السداد${it.paidAt?` · ${esc(when(it.paidAt))}`:""}</span></div>` : "");
-      c3 = `${showDec?decChip(st==="submitted"&&!(it.decision==="approved"&&it.paid)?"pending":it.decision):""}${payHtml}${it.note && st!=="submitted"?`<div class="mnote" style="margin-top:6px"><b>المدير:</b> ${esc(it.note)}</div>`:""}`;
+      const canPay = prep && !S.writeBlocked && it.decision==="approved" && (st!=="submitted" || it.carried);
+      const payHtml = canPay ? flagToggles(it) : flagChips(it);
+      c3 = `${showDec?decChip(st==="submitted"&&!it.carried?"pending":it.decision):""}${payHtml}${it.note && st!=="submitted"?`<div class="mnote" style="margin-top:6px"><b>المدير:</b> ${esc(it.note)}</div>`:""}`;
     }
-    const cls = ((st!=="submitted" && (st!=="draft"||d.round>0)) ? "st-"+(it.decision||"pending") : "") + (it.paid && it.decision==="approved" ? " paid" : "");
-    return `<div class="row ${cls}"><div class="idx">${i+1}</div><div>${c1}</div><div class="c-amt">${c2}</div><div class="c-dec">${c3}</div></div>`;
+    const cls = ((st!=="submitted" && (st!=="draft"||d.round>0)) ? "st-"+(it.decision||"pending") : "") + (it.decision==="approved" && flagsDone(it) ? " paid" : "") + (tr ? " is-tr" : "");
+    const mv = editable && items.length>1 ? `<div class="mv"><button data-mv="-1" data-id="${esc(it.id)}" title="نقل لأعلى" ${i===0?"disabled":""}>▲</button><button data-mv="1" data-id="${esc(it.id)}" title="نقل لأسفل" ${i===items.length-1?"disabled":""}>▼</button></div>` : "";
+    return `<div class="row ${cls}" data-row="${esc(it.id)}"><div class="idx-col"><div class="idx">${i+1}</div>${mv}</div><div>${c1}</div><div class="c-amt">${c2}</div><div class="c-dec">${c3}</div></div>`;
   }).join("");
 
   const decided = ["approved","partial","rejected"].includes(st) || (st==="draft" && d.round>0);
-  const pendingCount = items.filter(i=>i.decision!=="approved"&&i.decision!=="rejected").length;
+  const pendingCount = items.filter(i=>!i.carried && i.decision!=="approved"&&i.decision!=="rejected").length;
 
   let actions="";
   if(prep){
     if(editable) actions = `<button class="btn gold" id="submitBtn" ${items.length?"":"disabled"}>✉ إرسال للمدير للاعتماد</button><span class="sp"></span><span class="save-state" id="saveState"></span>`;
     else if(st==="submitted" && !S.writeBlocked) actions = `<button class="btn" id="mailBtn">✉ عرض نص الإيميل</button><button class="btn" id="withdrawBtn">↶ سحب للتعديل</button><span class="sp"></span><span class="save-state" id="saveState"></span>`;
-    else if((st==="partial"||st==="rejected") && !S.writeBlocked) actions = `<button class="btn primary" id="reviseBtn">✎ تعديل وإعادة الإرسال</button><span class="sp"></span>`;
+    else if(["approved","partial","rejected"].includes(st) && !S.writeBlocked) actions = `<button class="btn primary" id="extraBtn">+ مصروف إضافي لنفس اليوم</button><button class="btn" id="extraTr" style="color:#2d4f7c">⇄ تغذية حساب</button>${st!=="approved"?`<button class="btn" id="reviseBtn">✎ تعديل المرفوض وإعادة إرساله</button>`:""}<span class="sp"></span><span class="save-state" id="saveState"></span>`;
   } else if(reviewing){
     actions = `<button class="btn" id="approveAll">✓✓ اعتماد الكل</button><button class="btn danger" id="rejectAll">رفض الكل</button>
       <span class="sp"></span><span class="save-state" id="saveState"></span>
@@ -669,15 +838,19 @@ function render(){
     <div class="items">
       <div class="row head"><div>#</div><div>البيان والمرفقات</div><div>المبلغ</div><div>${reviewing?"قرار المدير":decided||st==="submitted"?"الحالة":""}</div></div>
       ${rows || `<div class="vempty" style="padding:22px 0">لا توجد بنود بعد.</div>`}
-      ${editable?`<div class="add-row"><button class="btn" id="addItem">+ إضافة بند</button></div>`:""}
+      ${editable?`<div class="add-row" style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" id="addItem">+ إضافة بند</button><button class="btn" id="addTr" style="color:#2d4f7c">⇄ تغذية حساب (من شركة لشركة)</button></div>`:""}
+      <datalist id="projNames">${[...new Set(S.days.flatMap(r=>(r.items||[]).map(i=>i.project)).filter(Boolean))].map(n=>`<option value="${esc(n)}">`).join("")}</datalist>
+      <datalist id="coNames">${[...new Set(S.days.flatMap(r=>(r.items||[]).filter(isTr).flatMap(i=>[i.from,i.to])).filter(Boolean))].map(n=>`<option value="${esc(n)}">`).join("")}</datalist>
     </div>
     <div class="totals">
       <div class="t main"><span class="l">الإجمالي</span><span class="v" id="grandTotal">${money(totalOf(items))}</span></div>
       <span class="sp"></span>
       ${(decided||reviewing)?`<div class="t ok"><span class="l">المعتمد</span><span class="v" id="okTotal">${money(sumBy(items,"approved"))}</span></div><div class="t no"><span class="l">المرفوض</span><span class="v" id="noTotal">${money(sumBy(items,"rejected"))}</span></div>`:""}
       ${(decided && items.some(i=>i.decision==="approved"))?`<div class="t paid"><span class="l">المسدد</span><span class="v">${money(paidSum(items))}</span></div><div class="t rem"><span class="l">المتبقي للسداد</span><span class="v">${money(sumBy(items,"approved")-paidSum(items))}</span></div>`:""}
+      ${trs(items).length?`<div class="t tr"><span class="l">تغذية الحسابات${(decided||reviewing)?" (المعتمد)":""}</span><span class="v" id="trTotal">${money((decided||reviewing)?trSumBy(items,"approved"):trTotal(items))}</span></div>`:""}
       <div class="t"><span class="l">عدد البنود</span><span class="v">${items.length}</span></div>
     </div>
+    ${trs(items).length?`<div style="margin:8px 26px 0;font-size:12.5px;color:var(--muted)">⇄ بنود تغذية الحسابات للموافقة فقط ولا تدخل في إجمالي المصروفات.</div>`:""}
     ${reviewing?`<div class="review-box"><label for="genNote">ملاحظة عامة للمُعِد (اختياري)</label><textarea class="field" id="genNote" rows="2" placeholder="مثال: تُصرف الدفعات المعتمدة اليوم، ويُرفق عرض سعر لبند الخشب">${esc((d.review&&d.review.draftNote)||"")}</textarea></div>`:""}
     <div class="actions">${actions}</div>
     <div class="sign">تقبلوا خالص التحية والتقدير..${S.settings.preparerName?` — ${esc(S.settings.preparerName)}`:""}</div>
@@ -694,6 +867,7 @@ function refreshTotals(){
   const g=$("#grandTotal"); if(g) g.innerHTML=money(totalOf(it));
   const o=$("#okTotal"); if(o) o.innerHTML=money(sumBy(it,"approved"));
   const n=$("#noTotal"); if(n) n.innerHTML=money(sumBy(it,"rejected"));
+  const t=$("#trTotal"); if(t && S.draft.status==="draft" && !(S.draft.round>0)) t.innerHTML=money(trTotal(it));
 }
 
 function bindMain(){
@@ -701,8 +875,9 @@ function bindMain(){
   main.querySelectorAll("[data-f]").forEach(el => {
     el.addEventListener("input", () => {
       const it=d.items.find(x=>x.id===el.dataset.id); if(!it) return;
+      if(it.decision==="rejected" && d.round>0){ it.decision="pending"; it.wasDecided=true; setTimeout(()=>{ const a=document.activeElement, id=el.dataset.id, f=el.dataset.f, pos=a&&a.selectionStart; render(); const n=$(`[data-f="${f}"][data-id="${id}"]`); if(n){ n.focus(); try{ n.setSelectionRange(pos,pos); }catch{} } },0); }
       if(el.dataset.f==="amount"){ const v=el.value.replace(/[٠-٩]/g,c=>"٠١٢٣٤٥٦٧٨٩".indexOf(c)).replace(/[^\d.]/g,""); it.amount = v===""?0:Number(v); refreshTotals(); }
-      else { it.desc=el.value; autosize(el); }
+      else { it[el.dataset.f]=el.value; if(el.tagName==="TEXTAREA") autosize(el); }
       patchLater({items:d.items});
     });
     if(el.dataset.f==="amount") el.addEventListener("blur", () => { el.value = el.value ? (Number(el.value.replace(/[^\d.]/g,""))||"") : ""; });
@@ -723,15 +898,55 @@ function bindMain(){
     writeNow({items:d.items}); render();
     const t=[...main.querySelectorAll("textarea.desc")].pop(); if(t) t.focus();
   };
-  const sub=$("#submitBtn"); if(sub) sub.onclick = submitReport;
-  const wd=$("#withdrawBtn"); if(wd) wd.onclick = async () => { await writeNow({status:"draft", round:Math.max(0,(d.round||1)-1)}); toast("تم سحب الطلب للتعديل"); render(); };
-  const mb=$("#mailBtn"); if(mb) mb.onclick = showMail;
-  main.querySelectorAll("[data-pay]").forEach(b => b.onclick = async () => {
-    const it=d.items.find(x=>x.id===b.dataset.pay); if(!it) return;
-    it.paid=!it.paid; it.paidAt = it.paid ? new Date().toISOString() : null;
-    render(); await writeNow({items:d.items});
-    toast(it.paid ? "تم تسجيل السداد ✓" : "أُلغيت علامة السداد");
+  const newTr = () => ({id:rid(),kind:"transfer",from:"",to:"",desc:"",amount:0,files:[],decision:"pending",note:""});
+  const at=$("#addTr"); if(at) at.onclick = () => {
+    d.items.push(newTr()); writeNow({items:d.items}); render();
+    const f=[...main.querySelectorAll('[data-f="from"]')].pop(); if(f) f.focus();
+  };
+  const xt=$("#extraTr"); if(xt) xt.onclick = () => {
+    d.items.push(newTr()); d.status="draft"; render();
+    const f=[...$("#main").querySelectorAll('[data-f="from"]')].pop(); if(f){ f.focus(); f.scrollIntoView({block:"center"}); }
+    writeNow({items:d.items, status:"draft"});
+  };
+  main.querySelectorAll("[data-mv]").forEach(b => b.onclick = () => {
+    const i=d.items.findIndex(x=>x.id===b.dataset.id), j=i+Number(b.dataset.mv);
+    if(i<0 || j<0 || j>=d.items.length) return;
+    const row=main.querySelector(`[data-row="${b.dataset.id}"]`), y0=row?row.getBoundingClientRect().top:0;
+    [d.items[i],d.items[j]]=[d.items[j],d.items[i]];
+    render(); writeNow({items:d.items});
+    const r=$("#main").querySelector(`[data-row="${b.dataset.id}"]`);
+    if(r){ window.scrollBy(0, r.getBoundingClientRect().top-y0); r.classList.add("moved"); const nb=r.querySelector(`[data-mv="${b.dataset.mv}"]`); if(nb && !nb.disabled) nb.focus(); }
   });
+  const sub=$("#submitBtn"); if(sub) sub.onclick = submitReport;
+  const wd=$("#withdrawBtn"); if(wd) wd.onclick = async () => {
+    d.items.forEach(i=>{ if(!i.carried){ i.decision="pending"; i.note=""; } });
+    await writeNow({items:d.items, status:"draft", round:Math.max(0,(d.round||1)-1)}); toast("تم سحب الطلب للتعديل"); render(); };
+  const xb=$("#extraBtn"); if(xb) xb.onclick = async () => {
+    d.items.push({id:rid(),desc:"",amount:0,files:[],decision:"pending",note:""});
+    d.status="draft"; render();
+    const t=[...$("#main").querySelectorAll("textarea.desc")].pop(); if(t){ t.focus(); t.scrollIntoView({block:"center"}); }
+    writeNow({items:d.items, status:"draft"});
+  };
+  $("#main").querySelectorAll("[data-resend]").forEach(b => b.onclick = () => {
+    const it=d.items.find(x=>x.id===b.dataset.resend); if(!it) return; it.decision="pending"; it.wasDecided=true; writeNow({items:d.items}); render();
+  });
+  const mb=$("#mailBtn"); if(mb) mb.onclick = showMail;
+  main.querySelectorAll("[data-flag]").forEach(b => b.onclick = async () => {
+    const it=d.items.find(x=>x.id===b.dataset.id); if(!it) return;
+    const k=b.dataset.flag, f=FLAGS(it).find(x=>x.k===k); if(!f) return;
+    it[k]=!it[k]; it[k+"At"] = it[k] ? new Date().toISOString() : null;
+    render(); await writeNow({items:d.items});
+    toast(it[k] ? `${f.on} ✓` : `أُلغيت علامة «${f.on}»`);
+  });
+  main.querySelectorAll("[data-projedit]").forEach(b => b.onclick = () => { S.projEdit=b.dataset.projedit; render(); const i=$("#projIn"); if(i){ i.focus(); i.select(); } });
+  main.querySelectorAll("[data-projcancel]").forEach(b => b.onclick = () => { S.projEdit=null; render(); });
+  const saveProj = async id => {
+    const it=d.items.find(x=>x.id===id), inp=$("#projIn"); if(!it||!inp) return;
+    it.project=inp.value.trim(); if(!it.project){ it.projCost=false; it.projCostAt=null; }
+    S.projEdit=null; render(); await writeNow({items:d.items}); toast(it.project?"تم ربط البند بالمشروع":"أُزيل ربط المشروع");
+  };
+  main.querySelectorAll("[data-projsave]").forEach(b => b.onclick = () => saveProj(b.dataset.projsave));
+  const pi=$("#projIn"); if(pi) pi.addEventListener("keydown", e => { if(e.key==="Enter"){ e.preventDefault(); saveProj(pi.dataset.proj); } else if(e.key==="Escape"){ e.stopPropagation(); S.projEdit=null; render(); } });
   const rv=$("#reviseBtn"); if(rv) rv.onclick = async () => { await writeNow({status:"draft"}); render(); };
 
   // reviewer
@@ -744,17 +959,23 @@ function bindMain(){
     const it=d.items.find(x=>x.id===t.dataset.note); if(!it) return; it.note=t.value; patchLater({items:d.items});
   }));
   const gn=$("#genNote"); if(gn) gn.addEventListener("input", () => patchLater({review:Object.assign({}, d.review||{}, {draftNote:gn.value})}));
-  const aa=$("#approveAll"); if(aa) aa.onclick = () => { d.items.forEach(i=>i.decision="approved"); writeNow({items:d.items}); render(); toast("تم اعتماد جميع البنود — اضغط «إرسال القرار»"); };
-  const ra=$("#rejectAll"); if(ra) ra.onclick = () => { d.items.forEach(i=>i.decision="rejected"); writeNow({items:d.items}); render(); };
+  const aa=$("#approveAll"); if(aa) aa.onclick = () => { d.items.forEach(i=>{ if(!i.carried) i.decision="approved"; }); writeNow({items:d.items}); render(); toast("تم اعتماد جميع البنود — اضغط «إرسال القرار»"); };
+  const ra=$("#rejectAll"); if(ra) ra.onclick = () => { d.items.forEach(i=>{ if(!i.carried) i.decision="rejected"; }); writeNow({items:d.items}); render(); };
   const db=$("#decideBtn"); if(db) db.onclick = decide;
 }
 
 /* ---------- flows ---------- */
 async function submitReport(){
   const d=S.draft;
-  const bad=d.items.findIndex(i=>!String(i.desc||"").trim() || !(Number(i.amount)>0));
-  if(bad>=0){ toast(`البند رقم ${bad+1} ينقصه البيان أو المبلغ`, true); return; }
-  d.items.forEach(i=>{ if(i.decision!=="approved"){ i.decision="pending"; i.note=""; } });
+  const bad=d.items.findIndex(i=> isTr(i) ? (!String(i.from||"").trim() || !String(i.to||"").trim() || !(Number(i.amount)>0)) : (!String(i.desc||"").trim() || !(Number(i.amount)>0)));
+  if(bad>=0){ toast(isTr(d.items[bad]) ? `بند تغذية الحساب رقم ${bad+1} ينقصه «من شركة» أو «إلى شركة» أو المبلغ` : `البند رقم ${bad+1} ينقصه البيان أو المبلغ`, true); return; }
+  const newOnes = d.items.filter(i=>i.decision!=="approved"&&i.decision!=="rejected");
+  if(!newOnes.length){ toast("لا يوجد مصروف جديد أو معدّل لإرساله", true); return; }
+  d.items.forEach(i=>{
+    if(i.decision==="approved"||i.decision==="rejected"){ i.carried=true; }
+    else { i.carried=false; i.decision="pending"; i.note=""; }
+    delete i.wasDecided;
+  });
   await writeNow({ items:d.items, status:"submitted", round:(d.round||0)+1, submittedAt:new Date().toISOString(), submittedBy:S.me||null, review:null });
   await saveVersion("submitted");
   render();
@@ -774,16 +995,26 @@ async function decide(){
 
 function mailText(){
   const d=S.draft, st=S.settings;
-  const lines = d.items.map((i,n)=>`${n+1}) ${firstLine(i.desc)} — ${fmt(i.amount)} ريال${(i.files||[]).length?` (مرفقات: ${i.files.length})`:""}`).join("\n");
+  const extra = d.items.some(i=>i.carried);
+  const list = extra ? d.items.filter(i=>!i.carried) : d.items;
+  const eList = exp(list), tList = trs(list);
+  const lines = eList.map((i,n)=>`${n+1}) ${firstLine(i.desc)}${i.project?` [مشروع: ${i.project}]`:""} — ${fmt(i.amount)} ريال${bdList(i).length?` (جدول تفصيلي: ${bdList(i).length} بند)`:""}${(i.files||[]).length?` (مرفقات: ${i.files.length})`:""}`).join("\n");
+  const trLines = tList.map((i,n)=>`${n+1}) ${trLabel(i)} — ${fmt(i.amount)} ريال${i.desc?` (${firstLine(i.desc)})`:""}`).join("\n");
+  const trBlock = tList.length ? `\n\nتغذية حسابات بين الشركات (للموافقة فقط، لا تُحتسب ضمن المصروفات) بإجمالي ${fmt(amt(tList))} ريال:\n${trLines}` : "";
+  const prevOk = amt(exp(d.items).filter(i=>i.carried&&i.decision==="approved"));
+  const onlyTr = !eList.length && tList.length;
   const url = reviewLink(d.date) || "(أضف رابط الصفحة من الإعدادات)";
-  const subject = `طلب اعتماد سداد مصروفات - ${slash(d.date)}`;
+  const subject = onlyTr ? `طلب موافقة على تغذية حساب - ${slash(d.date)}` : extra ? `طلب اعتماد مصروف إضافي - ${slash(d.date)}` : `طلب اعتماد سداد مصروفات - ${slash(d.date)}`;
   const body =
 `السلام عليكم ورحمة الله وبركاته
 ${st.managerName?`سعادة ${st.managerName} المحترم،`:"سعادة المدير المحترم،"}
 
-أرفق لكم طلب سداد مصروفات بتاريخ ${slash(d.date)}، عدد البنود ${d.items.length} بإجمالي ${fmt(totalOf(d.items))} ريال:
-
-${lines}
+${onlyTr
+? `أرفق لكم طلب موافقة على تغذية حساب بتاريخ ${slash(d.date)}:`
+: extra
+? `أرفق لكم طلب اعتماد مصروف إضافي بتاريخ ${slash(d.date)}، عدد البنود ${eList.length} بإجمالي ${fmt(amt(eList))} ريال (سبق اعتماد ${fmt(prevOk)} ريال لهذا اليوم):`
+: `أرفق لكم طلب سداد مصروفات بتاريخ ${slash(d.date)}، عدد البنود ${eList.length} بإجمالي ${fmt(amt(eList))} ريال:`}
+${lines?"\n"+lines:""}${trBlock}
 
 للمراجعة والاعتماد (يمكن اعتماد أو رفض كل بند وإضافة ملاحظات، أو اعتماد الكل دفعة واحدة):
 ${url}
@@ -887,7 +1118,12 @@ async function boot(){
   if(S.owner){ try{ S.assets = await claude.use("assets"); }catch{} }
   renderRole();
 
-  db.doc("settings/main").onSnapshot(s => { S.settings = (s.exists && s.data()) || {}; if(!$("#modal").hidden) return; render(); }, e=>console.error(e));
+  db.doc("settings/main").onSnapshot(s => {
+    const nv=(s.exists && s.data()) || {}; if(JSON.stringify(nv)===JSON.stringify(S.settings)) return;
+    S.settings=nv; if(!$("#modal").hidden) return;
+    const a=document.activeElement; if(a && $("#main").contains(a) && /TEXTAREA|INPUT/.test(a.tagName)) return;
+    render();
+  }, e=>console.error(e));
 
   db.collection("reports").orderBy("date","desc").limit(200).onSnapshot(snap => {
     if(!snap.metadata.fromCache) clearTimeout(loadTimer);
@@ -895,7 +1131,7 @@ async function boot(){
     const first = !S.daysLoaded; S.daysLoaded = true;
     if(first){
       const m=HASH_RE.exec(location.hash);
-      let target = m ? m[2] : null;
+      let target = (S.days[0]||{}).date || null; /* always open on the latest day */
       if(!target){ const t=todayStr(); target = S.days.some(r=>r.date===t) ? t : (S.owner ? (S.days[0]||{}).date : ((S.days.find(r=>r.status==="submitted")||S.days[0]||{}).date)); }
       renderDays();
       if(target){ S.current=null; go(target); } else render();
@@ -917,5 +1153,71 @@ async function boot(){
 boot();
 })();
 </script>
+<!--BANAR-OFFLINE--><script>(()=>{
+const CFG={"key": "banar-expenses", "title": "سداد المصروفات اليومية", "cols": ["reports", "versions", "settings"], "files": ["logo.png", "logo-white.png", "pdf.min.mjs", "pdf.worker.min.mjs"]};
+function SHIM(){
+  const O=window.__BANAR_OFFLINE,KEY=O.key;let st=null;
+  try{const L=JSON.parse(localStorage.getItem(KEY)||'null');if(L&&L.stamp>=O.stamp&&L.data)st=L}catch(e){}
+  if(!st)st={stamp:O.stamp,data:O.data||{},edited:false};
+  const save=()=>{st.edited=true;try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}};
+  const cp=o=>o==null?o:JSON.parse(JSON.stringify(o));
+  const L=new Set(),notify=()=>{for(const l of [...L])setTimeout(l,0)};
+  const parts=p=>String(p).replace(/^\/+|\/+$/g,'').split('/');
+  const C=c=>st.data[c]||(st.data[c]={});
+  const rid=()=>Math.random().toString(36).slice(2,12);
+  const snapOf=(c,id)=>{const v=(st.data[c]||{})[id];return{id,exists:v!==undefined,ref:docRef(c+'/'+id),data:()=>cp(v),get:f=>v?cp(v[f]):undefined}};
+  function docRef(path){const s=parts(path),id=s.pop(),c=s.join('/');return{id,path,
+    get:async()=>snapOf(c,id),
+    set:async(d,o)=>{const X=C(c);X[id]=o&&o.merge?Object.assign({},X[id]||{},cp(d)):cp(d);save();notify()},
+    update:async p=>{const X=C(c);if(X[id]===undefined){const e=new Error('not found');e.code='not_found';throw e}const n=Object.assign({},X[id]);for(const k in p){if(k.includes('.')){const ks=k.split('.');let o=n;for(let i=0;i<ks.length-1;i++){o[ks[i]]=Object.assign({},o[ks[i]]||{});o=o[ks[i]]}o[ks[ks.length-1]]=cp(p[k])}else n[k]=cp(p[k])}X[id]=n;save();notify()},
+    delete:async()=>{const X=C(c);delete X[id];save();notify()},
+    onSnapshot:(cb,err)=>{const l=()=>{try{cb(snapOf(c,id))}catch(e){console.error(e)}};L.add(l);setTimeout(l,0);return()=>L.delete(l)},
+    collection:sub=>colRef(path+'/'+sub)}}
+  const cmp=(a,b)=>a===b?0:a==null?-1:b==null?1:a<b?-1:1;
+  function colRef(c,q){q=q||{w:[],o:[],l:null};const run=()=>{let docs=Object.keys(st.data[c]||{}).map(id=>snapOf(c,id));
+      for(const [f,op,v] of q.w)docs=docs.filter(d=>{const x=(d.data()||{})[f];switch(op){case'==':return x===v;case'!=':return x!==v;case'<':return x<v;case'<=':return x<=v;case'>':return x>v;case'>=':return x>=v;case'in':return(v||[]).includes(x);case'array-contains':return Array.isArray(x)&&x.includes(v);default:return true}});
+      if(q.o.length)docs.sort((a,b)=>{for(const [f,dir] of q.o){const r=cmp((a.data()||{})[f],(b.data()||{})[f]);if(r)return dir==='desc'?-r:r}return 0});
+      if(q.l!=null)docs=docs.slice(0,q.l);return{docs,size:docs.length,empty:!docs.length,metadata:{fromCache:false,hasPendingWrites:false},forEach:f=>docs.forEach(f)}};
+    return{id:c.split('/').pop(),path:c,doc:id=>docRef(c+'/'+(id||rid())),
+      add:async d=>{const id=rid();C(c)[id]=cp(d);save();notify();return docRef(c+'/'+id)},
+      where:(f,op,v)=>colRef(c,{w:[...q.w,[f,op,v]],o:q.o,l:q.l}),orderBy:(f,dir)=>colRef(c,{w:q.w,o:[...q.o,[f,dir||'asc']],l:q.l}),limit:n=>colRef(c,{w:q.w,o:q.o,l:n}),
+      get:async()=>run(),onSnapshot:(cb,err)=>{const l=()=>{try{cb(run())}catch(e){console.error(e)}};L.add(l);setTimeout(l,0);return()=>L.delete(l)}}}
+  const db={doc:docRef,collection:c=>colRef(c)};
+  const me={id:'local',name:'',avatarUrl:'',color:'#888888',email:null,isOwner:true,canEdit:true};
+  const user={isOwner:async()=>true,canEdit:async()=>true,can:async()=>true,id:async()=>'local',me:async()=>me,name:async()=>'',avatarUrl:async()=>null,email:async()=>null,search:async()=>[],
+    profiles:async ids=>{const r={};[].concat(ids||[]).forEach(i=>r[i]={id:i,name:'',avatarUrl:'',color:'#888888',email:null,isMe:i==='local',guest:false,roles:null});return r}};
+  const downloads={save:async({filename,data})=>{const b=data instanceof Blob?data:new Blob([data]);const u=URL.createObjectURL(b),a=document.createElement('a');a.href=u;a.download=filename||'file';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);return{status:'saved'}}};
+  window.claude={use:async n=>n==='db'?db:n==='user'?user:n==='downloads'?downloads:null};
+  addEventListener('DOMContentLoaded',()=>{const d=new Date(O.stamp),p=n=>String(n).padStart(2,'0');const b=document.createElement('div');
+    b.style.cssText='position:fixed;bottom:12px;left:12px;z-index:9999;background:#234a3a;color:#f1ede3;border:1px solid #c4a464;border-radius:12px;padding:8px 12px;font:13px/1.5 Tahoma,sans-serif;max-width:min(92vw,420px);box-shadow:0 6px 20px #0004;direction:rtl';
+    b.textContent='نسخة على الجهاز · بيانات حتى '+p(d.getDate())+'/'+p(d.getMonth()+1)+'/'+d.getFullYear()+' '+p(d.getHours())+':'+p(d.getMinutes())+(st.edited?' · فيها تعديلات محفوظة في المتصفح ده':'')+' · المرفقات مش متاحة هنا';
+    const x=document.createElement('button');x.textContent='×';x.style.cssText='margin-inline-start:10px;background:none;border:0;color:#f1ede3;font-size:16px;cursor:pointer';x.onclick=()=>b.remove();b.appendChild(x);document.body.appendChild(b)});
+}
+if(window.__BANAR_OFFLINE)return;
+const cl=window.claude;if(!cl||!cl.use)return;
+Promise.all([cl.use('user'),cl.use('db'),cl.use('downloads')]).then(async([u,db,dl])=>{
+  if(!db||!dl)return;let ok=false;try{ok=u?!!(await u.canEdit()):false}catch(e){}if(!ok)return;
+  const b=document.createElement('button');b.type='button';b.textContent='⤓ نسخة للجهاز';b.title='تنزيل نسخة من النظام ببياناته الحالية تشتغل على جهازك من غير إنترنت';
+  b.style.cssText='position:fixed;bottom:14px;left:14px;z-index:9999;min-height:44px;padding:0 16px;border-radius:12px;border:1px solid #c4a464;background:#234a3a;color:#fff;font:600 14px Tahoma,sans-serif;cursor:pointer;box-shadow:0 6px 20px #0003';
+  document.body.appendChild(b);
+  b.onclick=async()=>{if(b.disabled)return;b.disabled=true;const t0=b.textContent;b.textContent='جارٍ التجهيز…';
+    try{
+      const data={};
+      for(const c of CFG.cols){data[c]={};const s=await new Promise((res,rej)=>{let un=null,done=false;un=db.collection(c).onSnapshot(x=>{if(done)return;done=true;res(x);setTimeout(()=>{try{un&&un()}catch(e){}},0)},rej)});s.docs.forEach(d=>{data[c][d.id]=d.data()})}
+      let html=await (await fetch(new URL('index.html',location.href))).text();
+      html=html.replace(/<!--BANAR-OFFLINE-->[\s\S]*?<!--\/BANAR-OFFLINE-->/g,'');
+      for(const f of CFG.files){try{const r=await fetch(new URL(f,location.href));if(!r.ok)continue;let bl=await r.blob();if(/\.m?js$/.test(f))bl=new Blob([bl],{type:'text/javascript'});
+        const du=await new Promise(res=>{const fr=new FileReader();fr.onload=()=>res(fr.result);fr.readAsDataURL(bl)});
+        const e=f.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');html=html.replace(new RegExp('(["\'(=])(\\./)?'+e+'(?=["\')\\s>?#])','g'),(m,p1)=>p1+du)}catch(e){console.warn(f,e)}}
+      const seed={key:CFG.key,stamp:Date.now(),data};
+      const inj='<script>window.__BANAR_OFFLINE='+JSON.stringify(seed).replace(/</g,'\\u003c')+';<\/script><script>('+SHIM.toString()+')();<\/script>';
+      html=html.replace(/<head>/i,m=>m+inj);
+      await dl.save({filename:CFG.title+' - نسخة الجهاز.html',data:new Blob([html],{type:'text/html'})});
+      b.textContent='✓ تم التنزيل';
+    }catch(e){console.error(e);b.textContent=e&&e.code==='declined'?t0:'تعذّر التنزيل — حاول تاني'}
+    setTimeout(()=>{b.textContent=t0;b.disabled=false},3000)};
+});
+})();
+</script><!--/BANAR-OFFLINE-->
 </body>
 </html>
