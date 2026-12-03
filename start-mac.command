@@ -7,6 +7,9 @@ if ! command -v node >/dev/null 2>&1; then
   read -r -p "اضغط Enter للخروج"; exit 1
 fi
 export PORT="${PORT:-8080}"
+# لو نسخة قديمة من النظام شغالة على نفس البورت، اقفلها
+OLD=$(lsof -ti tcp:"$PORT" -sTCP:LISTEN 2>/dev/null)
+if [ -n "$OLD" ]; then echo "  فيه نسخة قديمة شغالة على البورت $PORT — بيتم إيقافها..."; kill $OLD 2>/dev/null; sleep 2; fi
 echo ""; echo "  أنظمة بنار شغالة على: http://localhost:$PORT"
 echo "  سيب النافذة دي مفتوحة طول ما بتستخدم النظام. اقفلها علشان توقفه."
 echo "  البيانات والنسخ الاحتياطية في: $(pwd)/banar-data"; echo ""

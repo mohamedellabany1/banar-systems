@@ -21,6 +21,7 @@ const BLOB_DIR = path.join(DATA_DIR, "blobs");
 const DB_FILE = path.join(DATA_DIR, "db.json");
 const USERS_FILE = path.join(DATA_DIR, "users.json");
 const PORT = Number(process.env.PORT || 8080);
+const VERSION = "2026.12.03";
 const MAX_JSON = 5 * 1024 * 1024;
 const MAX_BLOB = 25 * 1024 * 1024;
 const MAX_RESTORE = 1024 * 1024 * 1024;
@@ -318,7 +319,8 @@ async function handle(req, res) {
   const user = readToken(req);
   const ip = (req.headers["x-forwarded-for"] || req.socket.remoteAddress || "").split(",")[0].trim();
 
-  if (p === "/healthz") return send(res, 200, { ok: true, version: 3 });
+  if (p === "/healthz") return send(res, 200, { ok: true, version: VERSION, app: "banar-systems" });
+  if (p === "/api/version") return send(res, 200, { version: VERSION });
 
   /* صفحات قديمة محفوظة في المتصفح (نسخة Firebase): امسح الكاش وأعد التحميل */
   if (p === "/firebase-config.js") {
@@ -481,8 +483,15 @@ async function handle(req, res) {
 const server = http.createServer((req, res) => {
   handle(req, res).catch(e => { log("error", req.method, req.url, e.message); if (!res.headersSent) fail(res, e.status || 500, e.status ? e.message : "خطأ في الخادم"); else res.end(); });
 });
+server.on("error", e => {
+  if (e.code === "EADDRINUSE") {
+    console.error(`\n  البورت ${PORT} مستخدم: غالباً نسخة تانية من النظام شغالة بالفعل.\n  اقفل نافذة النظام القديمة (أو اعمل ريستارت للجهاز) وشغّل تاني.\n`);
+    process.exit(1);
+  }
+  throw e;
+});
 server.listen(PORT, () => {
-  log(`Banar systems on :${PORT}  data=${DATA_DIR}`);
+  log(`Banar systems v${VERSION} on :${PORT}  data=${DATA_DIR}`);
   if (!process.env.DATA_DIR || process.env.SHOW_URLS) {
     const nets = Object.values(require("os").networkInterfaces()).flat().filter(n => n && n.family === "IPv4" && !n.internal);
     console.log(`\n  افتح النظام من الجهاز ده:      http://localhost:${PORT}`);

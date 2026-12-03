@@ -13,11 +13,23 @@ if errorlevel 1 (
   exit /b 1
 )
 if "%PORT%"=="" set PORT=8080
+
+rem --- if an older copy of Banar Systems is still running on this port, stop it ---
+set OLDPID=
+for /f "tokens=5" %%p in ('netstat -ano ^| findstr /r /c:":%PORT% .*LISTENING"') do set OLDPID=%%p
+if defined OLDPID (
+  echo.
+  echo  Another program is using port %PORT% ^(PID %OLDPID%^) - probably an older copy of Banar Systems.
+  echo  Stopping it...
+  taskkill /PID %OLDPID% /F >nul 2>nul
+  timeout /t 2 >nul
+)
+
 echo.
 echo  Banar Systems is starting...  http://localhost:%PORT%
 echo  Keep this window open while you use the system. Close it to stop.
 echo  Data and backups folder: %~dp0banar-data
 echo.
-start "" cmd /c "timeout /t 2 >nul & start http://localhost:%PORT%"
+start "" cmd /c "timeout /t 3 >nul & start http://localhost:%PORT%/?v=%RANDOM%"
 node server\server.js
 pause

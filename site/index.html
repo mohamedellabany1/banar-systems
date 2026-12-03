@@ -217,6 +217,7 @@ footer{border-top:1px solid var(--line);margin-top:10px}
     <img class="lg-l" src="logo-green.png" alt="بنار"><img class="lg-d" src="logo-light.png" alt="">
     <div class="grp"><b>شركة بنار القابضة</b><span>الرياض - حي العليا - شارع الأمير عبدالعزيز بن مساعد بن جلوي</span></div>
     <div class="grp"><b class="num">info@banar.sa</b></div>
+    <span class="num" id="ver" style="margin-inline-start:auto;font-size:12px;opacity:.7"></span>
   </div>
 </footer>
 
@@ -342,6 +343,7 @@ $("#addBtn").onclick=()=>openEditor(null);
 $("#modal").onclick=e=>{if(e.target.id==="modal"){$("#modal").hidden=true;$("#mbox").innerHTML="";}};
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("#modal").hidden){$("#modal").hidden=true;$("#mbox").innerHTML="";}});
 
+fetch("/api/version").then(r=>r.ok?r.json():null).then(j=>{if(j&&j.version)$("#ver").textContent="الإصدار "+j.version;}).catch(()=>{});
 function useFallback(msg){S.usingFallback=true;S.systems=FALLBACK;render();$("#note").textContent=msg;}
 
 /* backup (owner) */
