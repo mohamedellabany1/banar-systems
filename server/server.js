@@ -16,15 +16,20 @@ const crypto = require("crypto");
 const ROOT = path.resolve(__dirname, "..");
 const SITE = path.join(ROOT, "site");
 const SEED_DIR = path.join(ROOT, "data");
-const DATA_DIR = path.resolve(process.env.DATA_DIR || path.join(ROOT, ".runtime"));
+const DATA_DIR = path.resolve(process.env.DATA_DIR || path.join(ROOT, "banar-data"));
 const BLOB_DIR = path.join(DATA_DIR, "blobs");
 const DB_FILE = path.join(DATA_DIR, "db.json");
 const USERS_FILE = path.join(DATA_DIR, "users.json");
 const PORT = Number(process.env.PORT || 8080);
 const MAX_JSON = 5 * 1024 * 1024;
 const MAX_BLOB = 25 * 1024 * 1024;
+const MAX_RESTORE = 1024 * 1024 * 1024;
+const KEEP_AUTO_BACKUPS = Number(process.env.KEEP_BACKUPS || 14);
+const { createZip, readZip } = require("./zip");
+const BACKUP_DIR = path.join(DATA_DIR, "backups");
 
 fs.mkdirSync(BLOB_DIR, { recursive: true });
+fs.mkdirSync(BACKUP_DIR, { recursive: true });
 
 /* ---------------- helpers ---------------- */
 const log = (...a) => console.log(new Date().toISOString(), ...a);
@@ -108,7 +113,7 @@ function persist() {
   saveTimer = setTimeout(() => { try { atomicWrite(DB_FILE, JSON.stringify(DB)); } catch (e) { log("save failed", e); } }, 250);
 }
 function seedDb() {
-  DB = { docs: {}, seededAt: new Date().toISOString() };
+  DB = { docs: {}, seededAt: new Date().toISOString(), epoch: crypto.randomBytes(6).toString("hex") };
   const put = (p, data, at) => { DB.docs[p] = { data, updatedAt: at || new Date().toISOString() }; };
   const MAP = {
     "banks-days.json": "apps/banks/days",
@@ -129,6 +134,7 @@ function seedDb() {
   atomicWrite(DB_FILE, JSON.stringify(DB));
 }
 if (!DB || !DB.docs) seedDb();
+if (!DB.epoch) { DB.epoch = crypto.randomBytes(6).toString("hex"); persist(); }
 
 /* ---------------- permissions ---------------- */
 const isOwner = u => u && u.role === "owner";
@@ -218,6 +224,110 @@ async function serveStatic(req, res, urlPath) {
   }
 }
 
+
+/* ---------------- النسخ الاحتياطي ---------------- */
+function riyadhStamp(d) {
+  const t = new Date((d || new Date()).getTime() + 3 * 3600e3).toISOString();
+  return t.slice(0, 10) + "-" + t.slice(11, 13) + t.slice(14, 16);
+}
+function csv(rows) {
+  const cell = v => { const s = v == null ? "" : String(v); return /[",\n\r]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; };
+  return "﻿" + rows.map(r => r.map(cell).join(",")).join("\r\n") + "\r\n";
+}
+function collection(prefix) {
+  const out = [];
+  for (const [k, v] of Object.entries(DB.docs)) if (k.startsWith(prefix + "/") && segs(k).length === segs(prefix).length + 1) out.push({ id: segs(k).pop(), data: v.data });
+  return out.sort((a, b) => String(a.id).localeCompare(String(b.id)));
+}
+function readableExports() {
+  const files = [];
+  const days = collection("apps/banks/days");
+  const bankRows = [["التاريخ", "البنك", "الشركة", "الرصيد"]];
+  const dedRows = [["التاريخ", "البيان", "المبلغ"]];
+  days.forEach(d => { (d.data.rows || []).forEach(r => bankRows.push([d.data.date, r.bank, r.company, r.amount])); (d.data.deductions || []).forEach(x => dedRows.push([d.data.date, x.label, x.amount])); });
+  files.push({ name: "excel/البنوك-الأرصدة.csv", data: csv(bankRows) }, { name: "excel/البنوك-الالتزامات.csv", data: csv(dedRows) });
+  const reps = collection("apps/expenses/reports");
+  const exRows = [["التاريخ", "حالة الطلب", "البيان", "المبلغ", "القرار", "تم السداد", "تاريخ السداد", "ملاحظة", "المرفقات"]];
+  const DEC = { approved: "معتمد", rejected: "مرفوض", pending: "قيد المراجعة" };
+  const ST = { draft: "مسودة", submitted: "بانتظار الاعتماد", approved: "معتمد", rejected: "مرفوض" };
+  reps.forEach(r => (r.data.items || []).forEach(it => exRows.push([r.data.date, ST[r.data.status] || r.data.status, it.desc, it.amount, DEC[it.decision] || it.decision, it.paid ? "نعم" : "", it.paidAt || "", it.note, (it.files || []).map(f => f.name).join(" | ")])));
+  files.push({ name: "excel/سداد-المصروفات.csv", data: csv(exRows) });
+  for (const [app, label] of [["waja", "وجا"], ["jasara", "جسارة"]]) {
+    const st = DB.docs[`apps/${app}/state/main`];
+    let s = null; try { s = st && JSON.parse(st.data.json); } catch {}
+    if (!s || !Array.isArray(s.projects)) continue;
+    const eRows = [["المشروع", "التاريخ", "الدافع", "المورد", "البيان", "المبلغ", "ضريبة", "ملاحظات"]];
+    const pRows = [["المشروع", "العميل", "قيمة العقد", "التاريخ", "الدفعة المحصّلة", "ملاحظة"]];
+    s.projects.forEach(p => {
+      (p.expenses || []).forEach(e => eRows.push([p.name, e.date, e.payer, e.supplier, e.desc, e.amount, e.vat ? "نعم" : "", e.notes]));
+      (p.payments || []).forEach(x => pRows.push([p.name, p.client, p.value, x.date, x.amount, x.note]));
+      if (!(p.payments || []).length) pRows.push([p.name, p.client, p.value, "", "", ""]);
+    });
+    files.push({ name: `excel/${label}-المصروفات.csv`, data: csv(eRows) }, { name: `excel/${label}-المشاريع-والدفعات.csv`, data: csv(pRows) });
+  }
+  return files;
+}
+function buildBackup() {
+  const entries = [];
+  const blobs = fs.readdirSync(BLOB_DIR).filter(f => /^[a-f0-9]{16,64}(\.type)?$/.test(f));
+  const manifest = { app: "banar-systems", format: 1, createdAt: new Date().toISOString(), documents: Object.keys(DB.docs).length, users: USERS.length, files: blobs.filter(f => !f.endsWith(".type")).length };
+  entries.push({ name: "manifest.json", data: JSON.stringify(manifest, null, 1) });
+  entries.push({ name: "اقرأني.txt", data:
+    "نسخة احتياطية كاملة لأنظمة بنار\r\n" +
+    "تاريخ النسخة: " + riyadhStamp() + " (بتوقيت الرياض)\r\n\r\n" +
+    "للاسترجاع: لوحة المتابعة ← النسخ الاحتياطي ← استرجاع من نسخة، واختر هذا الملف كما هو (بدون فك الضغط).\r\n\r\n" +
+    "المحتوى:\r\n- db.json: بيانات كل الأنظمة (البنوك، سداد المصروفات، وجا، جسارة، لوحة المتابعة)\r\n- users.json: الحسابات (كلمات المرور مشفّرة)\r\n- blobs/: المرفقات (فواتير PDF وصور)\r\n- excel/: نسخة مقروءة تفتح في Excel\r\n" });
+  entries.push({ name: "db.json", data: JSON.stringify(DB) });
+  entries.push({ name: "users.json", data: JSON.stringify(USERS, null, 1) });
+  for (const f of blobs) entries.push({ name: "blobs/" + f, data: fs.readFileSync(path.join(BLOB_DIR, f)) });
+  for (const f of readableExports()) entries.push(f);
+  return createZip(entries);
+}
+function writeBackupFile(kind) {
+  const name = `banar-backup-${riyadhStamp()}${kind ? "-" + kind : ""}.zip`;
+  atomicWrite(path.join(BACKUP_DIR, name), buildBackup());
+  const autos = fs.readdirSync(BACKUP_DIR).filter(f => /^banar-backup-.*-auto\.zip$/.test(f)).sort();
+  while (autos.length > KEEP_AUTO_BACKUPS) fs.rmSync(path.join(BACKUP_DIR, autos.shift()), { force: true });
+  log("backup written", name);
+  return name;
+}
+function listBackups() {
+  return fs.readdirSync(BACKUP_DIR).filter(f => /^banar-backup-[\w-]+\.zip$/.test(f)).map(f => {
+    const st = fs.statSync(path.join(BACKUP_DIR, f));
+    return { name: f, size: st.size, at: st.mtime.toISOString(), kind: f.includes("-auto") ? "auto" : f.includes("-before-restore") ? "before-restore" : "manual" };
+  }).sort((a, b) => b.at.localeCompare(a.at));
+}
+function autoBackupTick() {
+  try {
+    const last = listBackups().find(b => b.kind === "auto");
+    if (!last || Date.now() - new Date(last.at).getTime() > 20 * 3600e3) writeBackupFile("auto");
+  } catch (e) { log("auto backup failed", e.message); }
+}
+function restoreBackup(buf) {
+  let z;
+  try { z = readZip(buf, MAX_RESTORE); } catch (e) { throw Object.assign(new Error("الملف مش ملف ZIP صالح لنسخة احتياطية"), { status: 400 }); }
+  let man, db, users;
+  try { man = JSON.parse(z.get("manifest.json")); db = JSON.parse(z.get("db.json")); users = JSON.parse(z.get("users.json")); }
+  catch { throw Object.assign(new Error("الملف مش نسخة احتياطية من أنظمة بنار"), { status: 400 }); }
+  if (!man || man.app !== "banar-systems") throw Object.assign(new Error("الملف مش نسخة احتياطية من أنظمة بنار"), { status: 400 });
+  if (!db || typeof db.docs !== "object") throw Object.assign(new Error("بيانات النسخة غير مكتملة"), { status: 400 });
+  if (!Array.isArray(users) || !users.some(u => u && u.role === "owner" && u.hash && u.salt)) throw Object.assign(new Error("النسخة لا تحتوي على حساب مالك"), { status: 400 });
+  writeBackupFile("before-restore");
+  let files = 0;
+  for (const [name, data] of z) {
+    const m = /^blobs\/([a-f0-9]{16,64}(?:\.type)?)$/.exec(name);
+    if (m) { fs.writeFileSync(path.join(BLOB_DIR, m[1]), data); if (!m[1].endsWith(".type")) files++; }
+  }
+  clearTimeout(saveTimer);
+  DB = db; DB.epoch = crypto.randomBytes(6).toString("hex"); atomicWrite(DB_FILE, JSON.stringify(DB));
+  USERS = users; saveUsers();
+  log("restored backup from", man.createdAt, "docs", Object.keys(DB.docs).length, "files", files);
+  for (const c of clients) c.res.write(`data: ${JSON.stringify({ path: "*" })}\n\n`);
+  return { createdAt: man.createdAt, documents: Object.keys(DB.docs).length, users: USERS.length, files };
+}
+setTimeout(autoBackupTick, 5000).unref();
+setInterval(autoBackupTick, 3600e3).unref();
+
 /* ---------------- router ---------------- */
 async function handle(req, res) {
   const url = new URL(req.url, "http://x");
@@ -244,7 +354,7 @@ async function handle(req, res) {
     return send(res, 200, { user: publicUser(u) });
   }
   if (p === "/api/logout" && req.method === "POST") { setCookie(res, req, "", 0); return send(res, 200, { ok: true }); }
-  if (p === "/api/me") return user ? send(res, 200, { user: publicUser(user) }) : fail(res, 401, "سجّل الدخول");
+  if (p === "/api/me") return user ? send(res, 200, { user: publicUser(user), epoch: DB.epoch }) : fail(res, 401, "سجّل الدخول");
 
   if (!user && (p.startsWith("/api/") || p.startsWith("/_blob/"))) return fail(res, 401, "سجّل الدخول");
 
@@ -279,6 +389,31 @@ async function handle(req, res) {
       USERS = USERS.filter(x => x.id !== id); saveUsers();
       return send(res, 200, { ok: true });
     }
+  }
+
+  /* backup (owner only) */
+  if (p === "/api/backup" || p === "/api/restore" || p.startsWith("/api/backups")) {
+    if (!isOwner(user)) return fail(res, 403, "للمالك فقط");
+    if (p === "/api/backup" && req.method === "GET") {
+      const buf = buildBackup();
+      const fname = `banar-backup-${riyadhStamp()}.zip`;
+      res.writeHead(200, { "Content-Type": "application/zip", "Content-Length": buf.length, "Content-Disposition": `attachment; filename="${fname}"`, "Cache-Control": "no-store" });
+      log("backup downloaded by", user.email, buf.length, "bytes");
+      return res.end(buf);
+    }
+    if (p === "/api/backups" && req.method === "GET") return send(res, 200, { backups: listBackups(), dir: BACKUP_DIR, keep: KEEP_AUTO_BACKUPS });
+    if (p === "/api/backups" && req.method === "POST") { const name = writeBackupFile(""); return send(res, 200, { name }); }
+    const bm2 = /^\/api\/backups\/(banar-backup-[\w-]+\.zip)$/.exec(p);
+    if (bm2 && req.method === "GET") {
+      const f = path.join(BACKUP_DIR, bm2[1]);
+      try { const st = await fsp.stat(f); res.writeHead(200, { "Content-Type": "application/zip", "Content-Length": st.size, "Content-Disposition": `attachment; filename="${bm2[1]}"`, "Cache-Control": "no-store" }); return fs.createReadStream(f).pipe(res); }
+      catch { return fail(res, 404, "النسخة غير موجودة", "not-found"); }
+    }
+    if (p === "/api/restore" && req.method === "POST") {
+      const buf = await readBody(req, MAX_RESTORE);
+      return send(res, 200, { ok: true, restored: restoreBackup(buf) });
+    }
+    return fail(res, 405, "method");
   }
 
   if (p === "/api/profiles") {
@@ -363,6 +498,14 @@ async function handle(req, res) {
 const server = http.createServer((req, res) => {
   handle(req, res).catch(e => { log("error", req.method, req.url, e.message); if (!res.headersSent) fail(res, e.status || 500, e.status ? e.message : "خطأ في الخادم"); else res.end(); });
 });
-server.listen(PORT, () => log(`Banar systems on :${PORT}  data=${DATA_DIR}`));
+server.listen(PORT, () => {
+  log(`Banar systems on :${PORT}  data=${DATA_DIR}`);
+  if (!process.env.DATA_DIR || process.env.SHOW_URLS) {
+    const nets = Object.values(require("os").networkInterfaces()).flat().filter(n => n && n.family === "IPv4" && !n.internal);
+    console.log(`\n  افتح النظام من الجهاز ده:      http://localhost:${PORT}`);
+    nets.forEach(n => console.log(`  ومن أي جهاز على نفس الشبكة:  http://${n.address}:${PORT}`));
+    console.log("");
+  }
+});
 function shutdown() { clearTimeout(saveTimer); try { atomicWrite(DB_FILE, JSON.stringify(DB)); } catch {} process.exit(0); }
 process.on("SIGTERM", shutdown); process.on("SIGINT", shutdown);

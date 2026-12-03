@@ -41,6 +41,7 @@
     es = new EventSource("/api/events");
     es.onmessage = function (e) {
       var m; try { m = JSON.parse(e.data); } catch (x) { return; }
+      if (m.path === "*") { try { if (STATE_KEY) localStorage.removeItem(STATE_KEY); } catch (y) {} location.reload(); return; } // تم استرجاع نسخة احتياطية
       listeners.forEach(function (l) { if (l.match(m.path)) l.kick(); });
     };
     es.onerror = function () { /* المتصفح يعيد الاتصال تلقائياً */ };
@@ -126,7 +127,7 @@
     "#shimLogin .e{color:#a8413a;font-size:14px;min-height:20px;margin-top:8px}#shimLogin .ok{color:#2d6b4f}" +
     "#shimBar{position:fixed;bottom:12px;left:12px;z-index:9998;display:flex;gap:6px;font:13px 'IBM Plex Sans Arabic',Tahoma,sans-serif;direction:rtl}" +
     "#shimBar button,#shimBar span{background:#234a3ae6;color:#fff;border:0;border-radius:10px;padding:6px 12px;cursor:pointer;font:inherit}#shimBar span{cursor:default;background:#234a3a99}" +
-    "@media print{#shimBar{display:none}}";
+    "body{padding-bottom:60px}@media print{#shimBar{display:none}body{padding-bottom:0}}";
   var cssOn = false;
   function addCss() { if (cssOn) return; cssOn = true; var s = document.createElement("style"); s.textContent = CSS; document.head.appendChild(s); }
   function whenBody(f) { if (document.body) f(); else document.addEventListener("DOMContentLoaded", f); }
@@ -185,7 +186,10 @@
     });
   }
 
-  var ready = api("GET", "/api/me").then(function (r) { showBar(r.user); return r.user; })
+  var ready = api("GET", "/api/me").then(function (r) {
+      // بعد استرجاع نسخة احتياطية: امسح أي نسخة محلية قديمة من وجا/جسارة
+      try { if (r.epoch && localStorage.getItem("bnr-epoch") !== r.epoch) { if (STATE_KEY) localStorage.removeItem(STATE_KEY); if (localStorage.getItem("bnr-epoch")) { ["waja-state", "jasarah-state"].forEach(function (k) { localStorage.removeItem(k); }); } localStorage.setItem("bnr-epoch", r.epoch); } } catch (e) {}
+      showBar(r.user); return r.user; })
     .catch(function () { showLogin(); return new Promise(noop); });
 
   /* ---------- مزامنة حالة وجا/جسارة ---------- */

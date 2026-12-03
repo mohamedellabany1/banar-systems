@@ -2,5 +2,8 @@
 .github/
 original/
 .runtime/
+banar-data/
 *.zip
 README.md
+start-windows.bat
+start-mac.command

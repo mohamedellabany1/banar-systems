@@ -86,6 +86,27 @@ main{max-width:1100px;margin:0 auto;padding:28px max(4vw,16px) 40px}
 .skel{height:96px;border-radius:18px;background:linear-gradient(90deg,var(--card),var(--soft),var(--card));background-size:200% 100%;animation:sh 1.3s infinite;border:1px solid var(--line)}
 @keyframes sh{to{background-position:-200% 0}}
 .note{margin-top:18px;font-size:13px;color:var(--mut)}
+.bk{margin-top:34px}
+.bk-card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:20px;box-shadow:var(--shadow);display:grid;gap:16px}
+.bk-top{display:flex;flex-wrap:wrap;gap:14px 22px;align-items:center}
+.bk-ico{width:56px;height:56px;border-radius:16px;background:var(--goldbg);display:grid;place-items:center;flex:none}
+.bk-ico svg{width:30px;height:30px;color:var(--goldtx)}
+.bk-txt{flex:1 1 260px}
+.bk-txt b{display:block;font-size:17px;font-weight:600}
+.bk-txt span{color:var(--mut);font-size:14px}
+.bk-acts{display:flex;gap:10px;flex-wrap:wrap}
+.bk-list{border-top:1px solid var(--line);padding-top:12px;display:grid;gap:2px}
+.bk-list h4{margin:0 0 6px;font-size:14px;font-weight:500;color:var(--mut)}
+.bk-row{display:flex;align-items:center;gap:12px;min-height:44px;padding:4px 8px;border-radius:10px}
+.bk-row:hover{background:var(--soft)}
+.bk-row .k{font-size:12px;padding:2px 9px;border-radius:99px;background:var(--goldbg);color:var(--goldtx);white-space:nowrap}
+.bk-row .k.m{background:var(--okbg);color:var(--ok)}
+.bk-row .d{flex:1;font-size:15px}
+.bk-row .s{color:var(--mut);font-size:13px}
+.bk-row a{color:var(--green2);font-weight:500;font-size:14px;text-decoration:none;padding:6px 4px}
+.bk-row a:hover{text-decoration:underline}
+.warn{background:var(--goldbg);border-radius:10px;padding:10px 14px;font-size:14px;color:var(--goldtx)}
+@media (max-width:640px){.bk-acts{width:100%}.bk-acts .btn{flex:1}.bk-row .s{display:none}}
 
 .modal{position:fixed;inset:0;background:#0a140f99;display:flex;align-items:flex-start;justify-content:center;padding:60px 16px;z-index:40;overflow:auto}
 .mbox{background:var(--card);border:1px solid var(--line);border-radius:18px;width:100%;max-width:520px;overflow:hidden}
@@ -129,6 +150,9 @@ footer{border-top:1px solid var(--line);margin-top:10px}
   <symbol id="i-build" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M6 27V9l10-4v22"/><path d="M16 12h10v15"/><path d="M10 11h2M10 16h2M10 21h2M20 17h2M20 22h2"/><path d="M3 27h26"/></symbol>
   <symbol id="i-crane" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M9 27V6"/><path d="M4 9h24l-19-3"/><path d="M24 9v6"/><rect x="21.5" y="15" width="5" height="4" rx="1"/><path d="M5 27h12M6 9l3 4 3-4"/></symbol>
   <symbol id="i-pay" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M8 4h16v24l-3-2-2.5 2-2.5-2-2.5 2-2.5-2L8 28z"/><path d="M12 10h8M12 15h8M12 20h5"/></symbol>
+  <symbol id="i-safe" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><rect x="5" y="6" width="22" height="21" rx="3"/><path d="M5 12h22"/><path d="M16 16v6M13 19l3 3 3-3"/><path d="M10 9h1"/></symbol>
+  <symbol id="i-dl" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 2.5v8M4.5 7 8 10.5 11.5 7M3 13h10"/></symbol>
+  <symbol id="i-ul" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 10.5v-8M4.5 6 8 2.5 11.5 6M3 13h10"/></symbol>
   <symbol id="i-grid" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="5" y="5" width="9" height="9" rx="2"/><rect x="18" y="5" width="9" height="9" rx="2"/><rect x="5" y="18" width="9" height="9" rx="2"/><rect x="18" y="18" width="9" height="9" rx="2"/></symbol>
   <symbol id="i-ext" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3h4v4M13 3 7.5 8.5"/><path d="M11 9.5V13H3V5h3.5"/></symbol>
   <symbol id="i-chk" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m3.5 8.5 3 3 6-7"/></symbol>
@@ -170,6 +194,22 @@ footer{border-top:1px solid var(--line);margin-top:10px}
   </div>
   <div class="list" id="list"><div class="skel"></div><div class="skel"></div><div class="skel"></div></div>
   <div class="note" id="note"></div>
+
+  <section class="bk" id="bk" hidden>
+    <div class="sec-h"><h2>النسخ الاحتياطي</h2><span class="hint">كل الأنظمة والمرفقات والحسابات في ملف واحد</span></div>
+    <div class="bk-card">
+      <div class="bk-top">
+        <div class="bk-ico"><svg><use href="#i-safe"/></svg></div>
+        <div class="bk-txt"><b id="bkLast">—</b><span id="bkInfo">بيتعمل نسخة تلقائية كل يوم على الجهاز.</span></div>
+        <div class="bk-acts">
+          <a class="btn pri" id="bkDl" href="/api/backup" download><svg><use href="#i-dl"/></svg> تنزيل نسخة كاملة</a>
+          <button class="btn" id="bkRs" type="button"><svg><use href="#i-ul"/></svg> استرجاع من نسخة</button>
+          <input type="file" id="bkFile" accept=".zip,application/zip" hidden>
+        </div>
+      </div>
+      <div class="bk-list" id="bkList" hidden></div>
+    </div>
+  </section>
 </main>
 
 <footer>
@@ -304,6 +344,43 @@ document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("#modal").hidden
 
 function useFallback(msg){S.usingFallback=true;S.systems=FALLBACK;render();$("#note").textContent=msg;}
 
+/* backup (owner) */
+const fmtSize=n=>n>1048576?(n/1048576).toFixed(1)+" م.ب":Math.max(1,Math.round(n/1024))+" ك.ب";
+const fmtAt=iso=>{try{return new Date(iso).toLocaleString("ar-SA-u-ca-gregory-nu-latn",{timeZone:"Asia/Riyadh",weekday:"short",day:"numeric",month:"short",hour:"numeric",minute:"2-digit"});}catch{return iso;}};
+const KIND={auto:["تلقائية",""],manual:["يدوية","m"],"before-restore":["قبل الاسترجاع",""]};
+async function loadBackups(){
+  try{
+    const r=await fetch("/api/backups",{credentials:"same-origin"});if(!r.ok)return;
+    const j=await r.json(),list=j.backups||[];
+    $("#bk").hidden=false;
+    $("#bkLast").textContent=list.length?"آخر نسخة: "+fmtAt(list[0].at):"لسه مفيش نسخ محفوظة";
+    $("#bkInfo").textContent=`بيتعمل نسخة تلقائية كل يوم، وبيتحفظ آخر ${j.keep} نسخة على الجهاز اللي شغال عليه النظام.`;
+    const el=$("#bkList");el.hidden=!list.length;
+    el.innerHTML=`<h4>النسخ المحفوظة على الجهاز</h4>`+list.slice(0,6).map(b=>{const k=KIND[b.kind]||KIND.manual;
+      return `<div class="bk-row"><span class="k ${k[1]}">${esc(k[0])}</span><span class="d">${esc(fmtAt(b.at))}</span><span class="s num">${esc(fmtSize(b.size))}</span><a href="/api/backups/${encodeURIComponent(b.name)}" download>تنزيل</a></div>`;}).join("");
+  }catch{}
+}
+$("#bkDl").addEventListener("click",()=>{toast("جارٍ تجهيز النسخة…");setTimeout(loadBackups,4000);});
+$("#bkRs").onclick=()=>$("#bkFile").click();
+$("#bkFile").onchange=e=>{
+  const f=e.target.files[0];e.target.value="";if(!f)return;
+  $("#mbox").innerHTML=`<div class="mh">استرجاع من نسخة احتياطية</div>
+  <div class="mb"><div class="warn">هيتم استبدال <b>كل</b> البيانات الحالية في كل الأنظمة والحسابات بمحتوى الملف «${esc(f.name)}». قبل الاسترجاع بيتعمل نسخة تلقائية من الوضع الحالي، فتقدر ترجع لها لو احتجت.</div><div class="err" id="rsE" hidden></div></div>
+  <div class="mf"><button class="btn pri" id="rsGo" type="button">استرجاع</button><button class="btn" id="rsX" type="button">إلغاء</button></div>`;
+  $("#modal").hidden=false;
+  const close=()=>{$("#modal").hidden=true;$("#mbox").innerHTML="";};
+  $("#rsX").onclick=close;
+  $("#rsGo").onclick=async()=>{
+    const b=$("#rsGo");b.disabled=true;b.textContent="جارٍ الاسترجاع…";
+    try{
+      const r=await fetch("/api/restore",{method:"POST",credentials:"same-origin",headers:{"Content-Type":"application/zip"},body:f});
+      const j=await r.json().catch(()=>({}));
+      if(!r.ok)throw new Error(j.error||"تعذّر الاسترجاع");
+      close();toast("تم الاسترجاع — جارٍ إعادة التحميل");setTimeout(()=>location.reload(),1200);
+    }catch(x){const e2=$("#rsE");e2.hidden=false;e2.textContent=x.message;b.disabled=false;b.textContent="استرجاع";}
+  };
+};
+
 /* boot */
 (async()=>{
   const t=setTimeout(()=>{if(!S.loaded)useFallback("يتم عرض الأنظمة الأساسية؛ لم يتم الاتصال بالبيانات بعد.");},10000);
@@ -312,6 +389,7 @@ function useFallback(msg){S.usingFallback=true;S.systems=FALLBACK;render();$("#n
   if(!db){clearTimeout(t);useFallback("سجّل الدخول لحفظ ما تمت مراجعته اليوم.");return;}
   S.db=db;
   try{S.owner=user?!!(await user.isOwner()):false;}catch{}
+  if(S.owner)loadBackups();
   try{S.uid=user?await user.id():null;}catch{}
   db.collection("systems").orderBy("order").onSnapshot(snap=>{
     clearTimeout(t);S.loaded=true;S.usingFallback=false;$("#note").textContent="";
