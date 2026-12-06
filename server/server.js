@@ -21,7 +21,7 @@ const BLOB_DIR = path.join(DATA_DIR, "blobs");
 const DB_FILE = path.join(DATA_DIR, "db.json");
 const USERS_FILE = path.join(DATA_DIR, "users.json");
 const PORT = Number(process.env.PORT || 8080);
-const VERSION = "2026.12.03";
+const VERSION = "2026.12.06";
 const MAX_JSON = 5 * 1024 * 1024;
 const MAX_BLOB = 25 * 1024 * 1024;
 const MAX_RESTORE = 1024 * 1024 * 1024;
@@ -30,11 +30,26 @@ const { createZip, readZip } = require("./zip");
 const { readableExports } = require("./exports");
 const BACKUP_DIR = path.join(DATA_DIR, "backups");
 
-fs.mkdirSync(BLOB_DIR, { recursive: true });
-fs.mkdirSync(BACKUP_DIR, { recursive: true });
-
 /* ---------------- helpers ---------------- */
 const log = (...a) => console.log(new Date().toISOString(), ...a);
+
+/* نقل البيانات للمكان الثابت: ملفات التشغيل بتحط DATA_DIR في مجلد المستخدم،
+   و LEGACY_DATA_DIR هو banar-data القديم اللي جنب الملفات. لو المكان الثابت لسه فاضي
+   والقديم فيه بيانات، بننسخها مرة واحدة (نسخ مش نقل، فالقديم بيفضل زي ما هو). */
+(function migrateLegacyData() {
+  const legacy = process.env.LEGACY_DATA_DIR && path.resolve(process.env.LEGACY_DATA_DIR);
+  if (!legacy || legacy === DATA_DIR) return;
+  const has = d => fs.existsSync(path.join(d, "db.json")) || fs.existsSync(path.join(d, "users.json"));
+  if (has(DATA_DIR) || !has(legacy)) return;
+  try {
+    fs.mkdirSync(DATA_DIR, { recursive: true });
+    fs.cpSync(legacy, DATA_DIR, { recursive: true, force: false, errorOnExist: false });
+    log("migrated data from", legacy, "to", DATA_DIR);
+  } catch (e) { log("data migration failed:", e.message); }
+})();
+
+fs.mkdirSync(BLOB_DIR, { recursive: true });
+fs.mkdirSync(BACKUP_DIR, { recursive: true });
 function atomicWrite(file, text) {
   const tmp = file + "." + process.pid + ".tmp";
   fs.writeFileSync(tmp, text);

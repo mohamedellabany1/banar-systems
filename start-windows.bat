@@ -13,6 +13,9 @@ if errorlevel 1 (
   exit /b 1
 )
 if "%PORT%"=="" set PORT=8080
+rem --- data lives in one fixed place, whatever folder this file is run from ---
+if "%DATA_DIR%"=="" set "DATA_DIR=%USERPROFILE%\banar-data"
+set "LEGACY_DATA_DIR=%~dp0banar-data"
 
 rem --- if an older copy of Banar Systems is still running on this port, stop it ---
 set OLDPID=
@@ -28,7 +31,7 @@ if defined OLDPID (
 echo.
 echo  Banar Systems is starting...  http://localhost:%PORT%
 echo  Keep this window open while you use the system. Close it to stop.
-echo  Data and backups folder: %~dp0banar-data
+echo  Data and backups folder: %DATA_DIR%
 echo.
 start "" cmd /c "timeout /t 3 >nul & start http://localhost:%PORT%/?v=%RANDOM%"
 node server\server.js
