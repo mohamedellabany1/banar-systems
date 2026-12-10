@@ -70,6 +70,10 @@ textarea{width:100%;min-height:220px;line-height:1.8;resize:vertical}
 .st.lock{opacity:.45;cursor:not-allowed}
 .st:not(.lock):hover{transform:translateY(-1px)}
 @media (prefers-reduced-motion:no-preference){.st{transition:transform .15s,background .2s}}
+.rem{grid-column:1/-1;display:flex;gap:12px;align-items:center;flex-wrap:wrap;border-top:1px dashed var(--line);padding-top:12px;font-size:14px}
+.rem.due{border-top-color:color-mix(in srgb,var(--red) 45%,transparent)}
+.rem .btn{background:var(--red);border-color:var(--red);color:#fff;min-height:42px}
+.rem .w{flex:1;color:var(--mute)}.rem.due .w{color:var(--red);font-weight:500}
 .sec{margin:34px 0 12px;font-size:20px;font-weight:600;display:flex;align-items:center;gap:10px}
 .empty{padding:28px;text-align:center;color:var(--mute);background:var(--soft);border-radius:16px}
 .note{font-size:13px;color:var(--mute)}
@@ -113,6 +117,9 @@ dialog::backdrop{background:rgba(15,14,36,.55)}
 .fld input{width:100%;direction:ltr;text-align:right}
 .fld input.ar{direction:rtl}
 .mini{min-height:40px;padding:0 12px;font-size:13px}
+.auto{background:color-mix(in srgb,var(--green) 10%,var(--card));border:1px solid color-mix(in srgb,var(--green) 40%,transparent);border-radius:14px;padding:12px 14px;margin-bottom:14px}
+.auto p{margin:0 0 10px;font-size:14px}.auto .row2{display:flex;gap:8px;flex-wrap:wrap}
+#sstat{font-size:14px;margin-top:8px}#sstat.err{color:var(--red)}#sstat.ok{color:var(--green2)}
 .toast{position:fixed;bottom:20px;inset-inline-start:50%;transform:translateX(50%);background:#262158;color:#fff;padding:12px 20px;border-radius:12px;opacity:0;pointer-events:none;z-index:9;transition:opacity .2s}
 .toast.on{opacity:1}
 .sync{font-size:12px;opacity:.75}
@@ -151,6 +158,7 @@ const I={
  sun:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="4.2"/><path d="M12 2v2.2M12 19.8V22M4.9 4.9l1.6 1.6M17.5 17.5l1.6 1.6M2 12h2.2M19.8 12H22M4.9 19.1l1.6-1.6M17.5 6.5l1.6-1.6"/></svg>',
  moon:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20.5 14.5A8.5 8.5 0 0 1 9.5 3.5a8.5 8.5 0 1 0 11 11z"/></svg>',
  copy:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/></svg>',
+ bell:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 20.5a2 2 0 0 0 4 0"/></svg>',
  x:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg>'
 };
 const STEPS=[["mail","إرسال الإيميل"],["sent","تأكيد الإرسال"],["cash","تسجيل الاستلام"],["tax","الفاتورة الضريبية"]];
@@ -158,10 +166,25 @@ const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&
 const fmt=n=>Number(n||0).toLocaleString("en-US",{minimumFractionDigits:n%1?2:0,maximumFractionDigits:2});
 const ml=m=>{const[y,mm]=m.split("-");return MN[+mm-1]+" "+y};
 const isD=s=>/^\d{4}-\d{2}-\d{2}$/.test(s||"");
+const REM_DEF={remSubject:"تذكير بسداد فاتورة خدمات الضيافة لشهر {الشهر} — {الشركة}",remBody:"السادة / {الشركة}            المحترمين\nالسلام عليكم ورحمة الله وبركاته،\n\nنود تذكيركم بأن فاتورة خدمات الضيافة لشهر {الشهر} بمبلغ {المبلغ} ريال سعودي لم تُسدد حتى الآن.\n\nنأمل التكرم بالسداد في أقرب وقت وإفادتنا بإشعار التحويل، وفي حال تم السداد نرجو تجاهل هذا التذكير.\n\nشاكرين لكم تعاونكم،\nشركة جسارة مرافق للصيانة والتشغيل"};
+const REM_GAP=5;
+const dw=n=>n===1?"يوم واحد":n===2?"يومان":`<span class="num">${n}</span> ${n>=3&&n<=10?"أيام":"يوماً"}`;
+const days=(a,b)=>Math.floor((Date.parse(b)-Date.parse(a))/864e5);
+function remInfo(y){
+ if(!y.s2||y.s3)return null;
+ const rem=y.rem||[],lastR=rem[rem.length-1];
+ const late=isD(y.s2)?days(y.s2,TODAY):null;
+ let due,wait;
+ if(lastR){const d=days(lastR,TODAY);due=d>=REM_GAP;wait=REM_GAP-d}
+ else if(late===null){due=true;wait=0}
+ else{due=late>REM_GAP;wait=REM_GAP+1-late}
+ return{late,rem,lastR,due,wait};
+}
 const stage=c=>c.s4?4:c.s3?3:c.s2?2:c.s1?1:0;
 const clone=o=>JSON.parse(JSON.stringify(o));
 const LS={get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 
+let mcp=null;const MS="Microsoft 365",FROM="accounting@waja.sa";
 let companies=[],settings=null,logs=[],db=null,mode="local",view="track",month=null,loaded=false;
 let fil={co:"",ty:"",q:""};
 const app=document.getElementById("app"),dlg=document.getElementById("dlg");
@@ -182,6 +205,10 @@ async function saveCo(c){
  if(mode==="db"){const p=(queue[c.id]||Promise.resolve()).then(()=>db.doc("companies/"+c.id).set(c)).catch(e=>{toast("تعذّر الحفظ: "+(e&&e.code||""));});queue[c.id]=p;return p}
  const i=companies.findIndex(x=>x.id===c.id);if(i<0)companies.push(c);else companies[i]=c;LS.set("jasarah-companies",companies);render();
 }
+async function delCo(id){
+ if(mode==="db"){try{await db.doc("companies/"+id).delete()}catch(e){toast("تعذّر الحذف: "+(e&&e.code||""));return false}}
+ else{companies=companies.filter(c=>c.id!==id);LS.set("jasarah-companies",companies);render()}
+ return true}
 async function saveSettings(s){settings=s;if(mode==="db"){try{await db.doc("settings/main").set(s)}catch(e){toast("تعذّر الحفظ")}}else{LS.set("jasarah-settings",s);render()}}
 async function addLog(t){
  const e={t,at:new Date().toISOString()};logs=[e,...logs].slice(0,300);
@@ -192,6 +219,7 @@ function useLocal(){
  setSync("الحفظ محلي في هذا المتصفح");loaded=true;render();
 }
 async function start(){
+ try{if(window.claude)claude.use("mcp").then(m=>{mcp=m}).catch(()=>{})}catch(e){}
  let d=null;try{d=window.claude&&await claude.use("db")}catch(e){}
  if(!d){useLocal();return}
  db=d;mode="db";setSync("جارٍ الاتصال…");
@@ -210,7 +238,7 @@ const sorted=()=>[...companies].sort((a,b)=>(a.order||99)-(b.order||99));
 const coById=id=>companies.find(c=>c.id===id);
 function months(){const s=new Set();companies.forEach(c=>(c.cycles||[]).forEach(y=>s.add(y.m)));return[...s].sort()}
 function nextM(m){let[y,mm]=m.split("-").map(Number);mm++;if(mm>12){mm=1;y++}return y+"-"+String(mm).padStart(2,"0")}
-function fill(t,c,y){const S=settings||SEED.settings;return String(t||"").replaceAll("{الشركة}",c.name).replaceAll("{الشهر}",ml(y.m)).replaceAll("{المبلغ}",fmt(y.amt)).replaceAll("{رقم الفاتورة}",y.inv||"")}
+function fill(t,c,y){const r=remInfo(y);return String(t||"").replaceAll("{أيام التأخير}",r&&r.late!==null?String(r.late):"عدة").replaceAll("{الشركة}",c.name).replaceAll("{الشهر}",ml(y.m)).replaceAll("{المبلغ}",fmt(y.amt)).replaceAll("{رقم الفاتورة}",y.inv||"")}
 function stepCell(c,y,i){
  const k="s"+(i+1),v=y[k],st=stage(y),cls=v?"done":(i===st?"next":"lock");
  const sub=v?(isD(v)?v:"تم"):(i===st?"اضغط للتنفيذ":"");
@@ -222,7 +250,15 @@ function rowHtml(c,y,extra){
  return`<div class="row ${c.status==="stopped"?"stop":""}"><div class="co"><b>${esc(c.name)}</b>
  <div class="meta"><span class="num">${fmt(y.amt)} ر.س</span>${y.inv?`<span class="num">${esc(y.inv)}</span>`:""}${extra||""}${tg}${c.status==="stopped"?'<span class="tag r">العقد موقوف</span>':""}</div>
  ${y.note?`<div class="note">${esc(y.note)}</div>`:c.note&&!extra?`<div class="note">${esc(c.note)}</div>`:""}</div>
- <div class="steps">${[0,1,2,3].map(i=>stepCell(c,y,i)).join("")}</div></div>`;
+ <div class="steps">${[0,1,2,3].map(i=>stepCell(c,y,i)).join("")}</div>${remStrip(c,y)}</div>`;
+}
+function remStrip(c,y){
+ const r=remInfo(y);if(!r)return"";
+ if(!r.due&&!r.rem.length)return"";
+ const lateTxt=r.late!==null?`مضى على الإرسال ${dw(r.late)}`:"لم تُسدد منذ الإرسال";
+ const hist=r.rem.length?` · أُرسل <span class="num">${r.rem.length}</span> تذكير، آخره <span class="num">${esc(r.lastR)}</span>`:"";
+ if(r.due)return`<div class="rem due"><span class="w">${I.bell.replace('<svg','<svg style="width:18px;height:18px;vertical-align:-3px"')} ${lateTxt}${hist}</span><button class="btn" data-a="remind" data-c="${esc(c.id)}" data-m="${esc(y.m)}">${I.bell}إرسال تذكير بالسداد</button></div>`;
+ return`<div class="rem"><span class="w">${lateTxt}${hist} · التذكير القادم بعد ${dw(Math.max(r.wait,1))}</span></div>`;
 }
 
 /* ---------- views ---------- */
@@ -248,7 +284,7 @@ function renderTrack(){
  app.innerHTML=`
  <div class="bar"><h1>دورة شهر ${ml(month)}</h1>
   <select id="msel" aria-label="الشهر">${ms.slice().reverse().map(m=>`<option value="${m}" ${m===month?"selected":""}>${ml(m)}</option>`).join("")}</select>
-  ${month===last?`<button class="btn navy" data-a="newmonth">فتح دورة ${ml(nextM(last))}</button>`:""}</div>
+  ${month===last?`${ms.length>1?`<button class="btn" data-a="closeAsk">إلغاء دورة ${ml(last)}</button>`:""}<button class="btn navy" data-a="newmonth">فتح دورة ${ml(nextM(last))}</button>`:""}</div>
  ${mode==="local"?'<div class="banner">وضع الحفظ المحلي: التغييرات محفوظة في هذا المتصفح فقط.</div>':""}
  <div class="kpis">
   <div class="kpi"><small>مستحق الشهر</small><b class="num">${fmt(due)}</b></div>
@@ -258,6 +294,7 @@ function renderTrack(){
  </div>
  <div class="meter" title="مراحل العقود">${[[4,"var(--green)"],[3,"color-mix(in srgb,var(--green) 50%,transparent)"],[2,"var(--amber)"],[1,"color-mix(in srgb,var(--amber) 50%,transparent)"],[0,"var(--line)"]].map(([s,c])=>`<i style="width:${pct(cnt[s])}%;background:${c}"></i>`).join("")}</div>
  <div class="legend"><span style="--c:var(--green)">مكتمل ${cnt[4]}</span><span style="--c:color-mix(in srgb,var(--green) 50%,transparent)">مستلم ${cnt[3]}</span><span style="--c:var(--amber)">أُرسل وبانتظار السداد ${cnt[2]}</span><span style="--c:var(--line)">لم يُرسل ${cnt[0]+cnt[1]}</span></div>
+ ${(()=>{const n=sorted().reduce((a,c)=>a+(c.cycles||[]).filter(y=>remInfo(y)?.due).length,0);return n?`<div class="banner" style="background:color-mix(in srgb,var(--red) 12%,var(--card));border-color:color-mix(in srgb,var(--red) 35%,transparent)">فواتير تحتاج إرسال تذكير بالسداد: <b class="num">${n}</b> — تجاوزت ${REM_GAP} أيام دون سداد — زر التذكير يظهر أسفل كل شركة${n>list.filter(([,y])=>remInfo(y)?.due).length?' (وبعضها في صفحة <a href="#arrears">المتأخرات</a>)':""}.</div>`:""})()}
  <div class="rows">${list.length?list.map(([c,y])=>rowHtml(c,y)).join(""):'<div class="empty">لا توجد عقود في هذا الشهر.</div>'}</div>`;
  document.getElementById("msel").onchange=e=>{month=e.target.value;render()};
 }
@@ -318,34 +355,39 @@ function renderSettings(){
   <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px"><div><label>القيمة الشهرية (ر.س)</label><input name="fee" type="number" step="0.01" value="${esc(c.fee)}"></div>
   <div><label>حالة العقد</label><select name="status"><option value="active" ${c.status==="active"?"selected":""}>ساري</option><option value="stopped" ${c.status==="stopped"?"selected":""}>موقوف</option></select></div></div>
   <label>ملاحظات</label><input name="note" value="${esc(c.note)}">
-  <div style="margin-top:12px"><button class="btn pri" type="submit">حفظ</button></div></form>`).join("")}</div>
+  <div style="margin-top:12px;display:flex;gap:8px;justify-content:space-between;flex-wrap:wrap"><button class="btn pri" type="submit">حفظ</button><button class="btn" type="button" data-a="delAsk" data-c="${esc(c.id)}" style="color:var(--red);border-color:color-mix(in srgb,var(--red) 40%,var(--line))">حذف الشركة</button></div></form>`).join("")}</div>
  <div class="sec">صيغة الإيميلات</div>
  <form class="box" id="tpl"><p class="note">اضغط على أي متغير لإدراجه في مكان المؤشر — يُستبدل تلقائياً عند الإرسال.</p>
-  <div class="chips">${["{الشركة}","{الشهر}","{المبلغ}","{رقم الفاتورة}"].map(v=>`<button type="button" data-ins="${v}">${v}</button>`).join("")}</div>
+  <div class="chips">${["{الشركة}","{الشهر}","{المبلغ}","{رقم الفاتورة}","{أيام التأخير}"].map(v=>`<button type="button" data-ins="${v}">${v}</button>`).join("")}</div>
   <label>موضوع إيميل الفاتورة الشهرية</label><input name="subject" style="width:100%" value="${esc(S.subject)}">
   <label>نص إيميل الفاتورة الشهرية</label><textarea name="body">${esc(S.body)}</textarea>
   <label>موضوع إيميل الفاتورة الضريبية</label><input name="taxSubject" style="width:100%" value="${esc(S.taxSubject)}">
   <label>نص إيميل الفاتورة الضريبية</label><textarea name="taxBody">${esc(S.taxBody)}</textarea>
+  <label>موضوع إيميل التذكير بالسداد (يظهر زره بعد ${REM_GAP} أيام من الإرسال ثم كل ${REM_GAP} أيام)</label><input name="remSubject" style="width:100%" value="${esc(S.remSubject||REM_DEF.remSubject)}">
+  <label>نص إيميل التذكير بالسداد</label><textarea name="remBody">${esc(S.remBody||REM_DEF.remBody)}</textarea>
   <div style="margin-top:12px"><button class="btn pri" type="submit">حفظ الصيغة</button></div></form>`;
  let lastF=null;app.querySelectorAll("#tpl input,#tpl textarea").forEach(e=>e.onfocus=()=>lastF=e);
  app.querySelectorAll("[data-ins]").forEach(b=>b.onclick=()=>{const e=lastF||app.querySelector("#tpl textarea");const p=e.selectionStart??e.value.length;e.value=e.value.slice(0,p)+b.dataset.ins+e.value.slice(e.selectionEnd??p);e.focus();e.setSelectionRange(p+b.dataset.ins.length,p+b.dataset.ins.length)});
  app.querySelectorAll("form[data-co]").forEach(f=>f.onsubmit=async e=>{e.preventDefault();const c=clone(coById(f.dataset.co));const d=new FormData(f);
   ["name","to","cc","note","status"].forEach(k=>c[k]=String(d.get(k)||"").trim());c.fee=parseFloat(d.get("fee"))||0;await saveCo(c);addLog("تعديل بيانات "+c.name);toast("تم الحفظ")});
- app.querySelector("#tpl").onsubmit=async e=>{e.preventDefault();const d=new FormData(e.target);const s={};["subject","body","taxSubject","taxBody"].forEach(k=>s[k]=String(d.get(k)||""));await saveSettings(s);toast("تم حفظ الصيغة")};
+ app.querySelector("#tpl").onsubmit=async e=>{e.preventDefault();const d=new FormData(e.target);const s={};["subject","body","taxSubject","taxBody","remSubject","remBody"].forEach(k=>s[k]=String(d.get(k)||""));await saveSettings(s);toast("تم حفظ الصيغة")};
 }
 
 /* ---------- dialogs ---------- */
 function openDlg(title,body,foot){dlg.innerHTML=`<div class="mh"><b>${title}</b><button class="iconbtn" data-a="close" aria-label="إغلاق" style="width:40px;height:40px">${I.x}</button></div><div class="mb">${body}</div><div class="mf">${foot}</div>`;dlg.showModal()}
-function composeHtml(c,y,tax){
- const S=settings||SEED.settings;
- return`${!c.to?'<div class="banner">لم يُحدد إيميل لهذه الشركة بعد — أضفه هنا أو من صفحة "الشركات والإيميلات".</div>':""}
+function composeHtml(c,y,kind){
+ const S={...REM_DEF,...(settings||SEED.settings)};const sub=kind==="tax"?S.taxSubject:kind==="rem"?S.remSubject:S.subject,bod=kind==="tax"?S.taxBody:kind==="rem"?S.remBody:S.body;
+ const auto=kind==="rem"
+  ?`<div class="auto"><p>يُرسل التذكير مباشرة من بريدك <b dir="ltr">${FROM}</b> عبر Outlook ويُسجَّل تلقائياً.</p><div class="row2"><button class="btn pri" data-a="sendNow">${I.sent}إرسال التذكير الآن</button></div><div id="sstat"></div></div>`
+  :`<div class="auto"><p>الفاتورة تحتاج مرفق PDF، وربط Outlook لا يسمح بإرفاق الملفات. أنشئ مسودة في بريدك <b dir="ltr">${FROM}</b> ثم افتحها وأرفق الفاتورة وأرسلها.</p><div class="row2"><button class="btn pri" data-a="draftNow">${I.mail}إنشاء مسودة في Outlook</button><button class="btn" data-a="sendNow">إرسال الآن بدون مرفق</button></div><div id="sstat"></div></div>`;
+ return`${auto}${!c.to?'<div class="banner">لم يُحدد إيميل لهذه الشركة بعد — أضفه هنا أو من صفحة "الشركات والإيميلات".</div>':""}
  <div class="fld"><span>إلى</span><input id="eto" value="${esc(c.to)}" placeholder="name@company.com"><button class="btn mini" data-cp="eto">${I.copy}نسخ</button></div>
  <div class="fld"><span>نسخة CC</span><input id="ecc" value="${esc(c.cc)}"><button class="btn mini" data-cp="ecc">${I.copy}نسخ</button></div>
- <div class="fld"><span>الموضوع</span><input id="esub" class="ar" value="${esc(fill(tax?S.taxSubject:S.subject,c,y))}"><button class="btn mini" data-cp="esub">${I.copy}نسخ</button></div>
- <textarea id="ebody">${esc(fill(tax?S.taxBody:S.body,c,y))}</textarea>
+ <div class="fld"><span>الموضوع</span><input id="esub" class="ar" value="${esc(fill(sub,c,y))}"><button class="btn mini" data-cp="esub">${I.copy}نسخ</button></div>
+ <textarea id="ebody">${esc(fill(bod,c,y))}</textarea>
  <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><button class="btn mini" data-cp="ebody">${I.copy}نسخ النص</button>
  <button class="btn mini" data-a="ol">فتح في Outlook</button><button class="btn mini" data-a="gm">فتح في Gmail</button><button class="btn mini" data-a="mt">تطبيق البريد</button></div>
- <p class="note">الإرفاق يتم من برنامج البريد. بعد الإرسال الفعلي اضغط زر التأكيد.</p>`;
+ <p class="note">أو أرسل يدوياً بالأزرار أعلاه ثم اضغط زر التأكيد.</p>`;
 }
 function mailUrl(kind){
  const g=id=>document.getElementById(id).value,e=encodeURIComponent;
@@ -360,17 +402,45 @@ async function setStep(cid,m,i,data){
  await saveCo(c);addLog(`${c.name} · ${ml(m)} · ${i===null?"تعديل":STEPS[i][1]}`);
 }
 function stepClick(cid,m,i){
- const c=coById(cid),y=c.cycles.find(z=>z.m===m),k="s"+(i+1),st=stage(y);cur={cid,m,i};
+ const c=coById(cid),y=c.cycles.find(z=>z.m===m),k="s"+(i+1),st=stage(y);cur={cid,m,i,kind:i===3?"tax":"inv"};
  if(y[k]&&i!==0){
   openDlg(`${STEPS[i][1]} — ${esc(c.name)}`,`<p>تم تنفيذ هذه الخطوة ${isD(y[k])?`بتاريخ <span class="num">${esc(y[k])}</span>`:""}${i===2&&y.pyt?` · سند القبض <span class="num">${esc(y.pyt)}</span>`:""}${i===3&&y.inv?` · الفاتورة <span class="num">${esc(y.inv)}</span>`:""}.</p><p class="note">التراجع يلغي هذه الخطوة وما بعدها.</p>`,
   `<button class="btn" data-a="undo">تراجع عن الخطوة</button><button class="btn" data-a="close">إغلاق</button>`);return}
  if(i>st){toast("أكمل الخطوة السابقة أولاً");return}
- if(i===0){openDlg(`إيميل فاتورة ${ml(m)} — ${esc(c.name)}`,composeHtml(c,y,false),`<button class="btn pri" data-a="confirmSent">${I.sent}تم الإرسال — تأكيد</button><button class="btn" data-a="saveEmail">حفظ الإيميل للشركة</button><button class="btn" data-a="close">إغلاق</button>`);if(!y.s1)setStep(cid,m,0,{});return}
+ if(i===0){openDlg(`إيميل فاتورة ${ml(m)} — ${esc(c.name)}`,composeHtml(c,y,"inv"),`<button class="btn pri" data-a="confirmSent">${I.sent}تم الإرسال — تأكيد</button><button class="btn" data-a="saveEmail">حفظ الإيميل للشركة</button><button class="btn" data-a="close">إغلاق</button>`);if(!y.s1)setStep(cid,m,0,{});return}
  if(i===1){openDlg(`تأكيد إرسال الإيميل — ${esc(c.name)}`,`<p>هل تم إرسال فاتورة ${ml(m)} بمبلغ <span class="num">${fmt(y.amt)}</span> ر.س؟</p><label>تاريخ الإرسال</label><input id="d1" type="date" value="${TODAY}">`,`<button class="btn pri" data-a="ok1">${I.sent}نعم، تم الإرسال</button><button class="btn" data-a="close">إلغاء</button>`);return}
  if(i===2){openDlg(`استلام المبلغ — ${esc(c.name)}`,`<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px"><div><label>تاريخ الاستلام</label><input id="d3" type="date" value="${TODAY}" style="width:100%"></div><div><label>المبلغ المستلم</label><input id="a3" type="number" step="0.01" value="${y.amt}" style="width:100%"></div></div><label>رقم سند القبض (اختياري)</label><input id="p3" dir="ltr" placeholder="PYT…" style="width:100%" value="${esc(y.pyt)}">`,`<button class="btn pri" data-a="ok3">${I.cash}تأكيد الاستلام</button><button class="btn" data-a="close">إلغاء</button>`);return}
- if(i===3){openDlg(`الفاتورة الضريبية — ${esc(c.name)} · ${ml(m)}`,`<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px"><div><label>رقم الفاتورة الضريبية</label><input id="v4" dir="ltr" placeholder="INV…" style="width:100%" value="${esc(y.inv)}"></div><div><label>تاريخ الإرسال</label><input id="d4" type="date" value="${TODAY}" style="width:100%"></div></div><div class="sec" style="font-size:15px;margin:18px 0 8px">إيميل الفاتورة الضريبية</div>${composeHtml(c,y,true)}`,`<button class="btn pri" data-a="ok4">${I.tax}تم إرسال الفاتورة الضريبية</button><button class="btn" data-a="close">إغلاق</button>`);
+ if(i===3){openDlg(`الفاتورة الضريبية — ${esc(c.name)} · ${ml(m)}`,`<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px"><div><label>رقم الفاتورة الضريبية</label><input id="v4" dir="ltr" placeholder="INV…" style="width:100%" value="${esc(y.inv)}"></div><div><label>تاريخ الإرسال</label><input id="d4" type="date" value="${TODAY}" style="width:100%"></div></div><div class="sec" style="font-size:15px;margin:18px 0 8px">إيميل الفاتورة الضريبية</div>${composeHtml(c,y,"tax")}`,`<button class="btn pri" data-a="ok4">${I.tax}تم إرسال الفاتورة الضريبية</button><button class="btn" data-a="close">إغلاق</button>`);
   document.getElementById("v4").oninput=e=>{const S=settings||SEED.settings;const yy={...y,inv:e.target.value};document.getElementById("esub").value=fill(S.taxSubject,c,yy);document.getElementById("ebody").value=fill(S.taxBody,c,yy)};return}
 }
+
+/* ---------- Outlook sending ---------- */
+const emails=t=>String(t||"").split(/[,;\s]+/).map(x=>x.trim()).filter(Boolean);
+const okMail=x=>/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(x);
+const toHtml=t=>`<div dir="rtl">${String(t).split(/\n{2,}/).map(p=>`<p>${esc(p).replace(/\n/g,"<br>")}</p>`).join("")}</div>`;
+function sstat(msg,cls){const e=document.getElementById("sstat");if(e){e.className=cls||"";e.textContent=msg}}
+function mErr(e){const c=e&&e.code;
+ if(c==="needs_reauth")return"انتهى ربط Microsoft 365 — أعد ربطه من إعدادات claude.ai ← الموصلات (Connectors).";
+ if(c==="server_not_connected"||c==="selection_required")return"Microsoft 365 غير مربوط لهذا الحساب — أضفه من إعدادات claude.ai ← الموصلات.";
+ if(c==="approval_required"||c==="not_in_manifest")return"الإرسال يحتاج موافقتك — اضغط الزر مرة أخرى ووافق على الطلب.";
+ if(c==="blocked_by_policy")return"الإرسال غير متاح من هذه الصفحة لهذا الحساب.";
+ if(c==="tool_error")return"رفض Outlook الطلب: "+String(e.message||"").slice(0,200);
+ if(c==="server_unavailable"||c==="upstream_error")return"لم يصل رد من Outlook — قد يكون الإيميل أُرسل. افحص «العناصر المرسلة» قبل إعادة المحاولة.";
+ return"تعذّر الإرسال ("+(c||"خطأ")+").";}
+function mailFields(){const to=emails(document.getElementById("eto").value),cc=emails(document.getElementById("ecc").value);
+ const bad=[...to,...cc].filter(x=>!okMail(x));if(!to.length){sstat("أدخل إيميل المستلم أولاً.","err");return null}
+ if(bad.length){sstat("إيميل غير صحيح: "+bad.join("، "),"err");return null}
+ return{to,cc,subject:document.getElementById("esub").value.trim(),text:document.getElementById("ebody").value}}
+async function outlook(tool,f){
+ const base={to:f.to,subject:f.subject};if(f.cc.length)base.cc=f.cc;
+ try{return await mcp.callTool(MS,tool,{...base,body:toHtml(f.text),bodyType:"html"})}
+ catch(e){if(e&&e.code==="tool_error")return await mcp.callTool(MS,tool,{...base,body:f.text,bodyType:"text"});throw e}}
+async function afterSent(how){
+ const c=clone(coById(cur.cid));c.to=(document.getElementById("eto").value||"").trim();c.cc=(document.getElementById("ecc").value||"").trim();const y=c.cycles.find(z=>z.m===cur.m);
+ if(cur.kind==="rem"){y.rem=[...(y.rem||[]),TODAY];await saveCo(c);addLog(`${c.name} · ${ml(cur.m)} · تذكير بالسداد رقم ${y.rem.length} (${how})`);toast("أُرسل التذكير ✓ — التالي بعد "+REM_GAP+" أيام")}
+ else if(cur.kind==="tax"){y.s4=document.getElementById("d4")?.value||TODAY;y.inv=(document.getElementById("v4")?.value||"").trim()||y.inv;await saveCo(c);addLog(`${c.name} · ${ml(cur.m)} · الفاتورة الضريبية (${how})`);toast("أُرسلت الفاتورة الضريبية ✓")}
+ else{y.s1=y.s1||TODAY;y.s2=TODAY;await saveCo(c);addLog(`${c.name} · ${ml(cur.m)} · إرسال الفاتورة (${how})`);toast("أُرسل الإيميل ✓")}
+ dlg.close();}
 
 /* ---------- events ---------- */
 document.addEventListener("click",async e=>{
@@ -381,12 +451,40 @@ document.addEventListener("click",async e=>{
  if(a==="close")return dlg.close();
  if(a==="init")return initDb();
  if(["ol","gm","mt"].includes(a)){const u=mailUrl(a);const w=document.createElement("a");w.href=u;w.target="_blank";w.rel="noopener";document.body.appendChild(w);w.click();w.remove();return}
+ if(a==="sendNow"||a==="draftNow"){
+  if(!mcp){sstat("الإرسال المباشر غير متاح هنا — افتح الصفحة من claude.ai وتأكد من ربط Microsoft 365، أو أرسل يدوياً.","err");return}
+  const f=mailFields();if(!f)return;
+  if(a==="sendNow"&&cur.kind!=="rem"&&!t.dataset.sure){t.dataset.sure="1";t.textContent="تأكيد: إرسال بدون مرفق؟";sstat("سيُرسل الإيميل بدون ملف الفاتورة. اضغط مرة أخرى للتأكيد.","");return}
+  t.disabled=true;sstat(a==="draftNow"?"جارٍ إنشاء المسودة…":"جارٍ الإرسال…","");
+  try{
+   if(a==="draftNow"){const r=await outlook("outlook_create_draft",f);const p=r&&r.payload||{};const link=typeof p.webLink==="string"&&p.webLink.startsWith("https://")?p.webLink:"";
+    if(cur.kind==="inv"){const c=coById(cur.cid),y=c.cycles.find(z=>z.m===cur.m);if(!y.s1)await setStep(cur.cid,cur.m,0,{})}
+    const e=document.getElementById("sstat");e.className="ok";e.textContent="تم إنشاء المسودة في Outlook ✓ أرفق الفاتورة وأرسلها، ثم اضغط زر التأكيد. ";
+    if(link){const l=document.createElement("a");l.href=link;l.target="_blank";l.rel="noopener";l.textContent="فتح المسودة";l.className="btn mini";e.appendChild(l)}
+    addLog(`${coById(cur.cid).name} · ${ml(cur.m)} · إنشاء مسودة في Outlook`);
+   }else{await outlook("outlook_send_mail",f);await afterSent("أُرسل تلقائياً من "+FROM)}
+  }catch(e){sstat(mErr(e),"err")}finally{t.disabled=false}
+  return}
  if(a==="saveEmail"){const c=clone(coById(cur.cid));c.to=v("eto").trim();c.cc=v("ecc").trim();await saveCo(c);toast("تم حفظ الإيميل");return}
  if(a==="confirmSent"){const c=clone(coById(cur.cid));c.to=(v("eto")||"").trim();c.cc=(v("ecc")||"").trim();const y=c.cycles.find(z=>z.m===cur.m);y.s1=y.s1||TODAY;y.s2=TODAY;await saveCo(c);addLog(`${c.name} · ${ml(cur.m)} · تأكيد الإرسال`);dlg.close();toast("تم تأكيد الإرسال");return}
+ if(a==="remind"){const c=coById(t.dataset.c),y=c.cycles.find(z=>z.m===t.dataset.m);cur={cid:c.id,m:y.m,i:null,kind:"rem"};const r=remInfo(y);
+  openDlg(`تذكير بالسداد — ${esc(c.name)} · ${ml(y.m)}`,`<p class="note" style="margin-top:0">التذكير رقم <span class="num">${r.rem.length+1}</span>${r.late!==null?` · مضى على إرسال الفاتورة ${dw(r.late)}`:""}</p>${composeHtml(c,y,"rem")}`,`<button class="btn pri" data-a="okRem">${I.bell}تم إرسال التذكير</button><button class="btn" data-a="close">إغلاق</button>`);return}
+ if(a==="okRem"){const c=clone(coById(cur.cid));c.to=(v("eto")||"").trim();c.cc=(v("ecc")||"").trim();const y=c.cycles.find(z=>z.m===cur.m);y.rem=[...(y.rem||[]),TODAY];await saveCo(c);addLog(`${c.name} · ${ml(cur.m)} · إرسال تذكير بالسداد رقم ${y.rem.length}`);dlg.close();toast("تم تسجيل التذكير — التالي بعد "+REM_GAP+" أيام");return}
  if(a==="ok1"){await setStep(cur.cid,cur.m,1,{s2:v("d1")||TODAY});dlg.close();toast("تم تأكيد الإرسال");return}
  if(a==="ok3"){await setStep(cur.cid,cur.m,2,{s3:v("d3")||TODAY,pyt:(v("p3")||"").trim(),amt:parseFloat(v("a3"))||coById(cur.cid).cycles.find(z=>z.m===cur.m).amt});dlg.close();toast("تم تسجيل الاستلام");return}
  if(a==="ok4"){await setStep(cur.cid,cur.m,3,{s4:v("d4")||TODAY,inv:(v("v4")||"").trim()});dlg.close();toast("اكتملت دورة الشهر ✓");return}
  if(a==="undo"){const c=clone(coById(cur.cid));const y=c.cycles.find(z=>z.m===cur.m);for(let k=cur.i+1;k<=4;k++)y["s"+k]="";await saveCo(c);addLog(`${c.name} · ${ml(cur.m)} · تراجع عن: ${STEPS[cur.i][1]}`);dlg.close();toast("تم التراجع");return}
+ if(a==="delAsk"){const c=coById(t.dataset.c);cur={cid:c.id};const n=(c.cycles||[]).length,open=(c.cycles||[]).filter(y=>!y.s3).reduce((s,y)=>s+y.amt,0);
+  openDlg(`حذف ${esc(c.name)}`,`<p>سيتم حذف الشركة وكل سجل دوراتها (<span class="num">${n}</span> شهر) من النظام نهائياً.</p>${open?`<div class="banner">على هذه الشركة مبالغ غير مسددة بقيمة <b class="num">${fmt(open)}</b> ر.س ستختفي من المتابعة والمتأخرات.</div>`:""}<p class="note">كشف الحساب المستورد لا يتأثر. للإيقاف بدون حذف اختر «موقوف» في حالة العقد.</p>`,
+  `<button class="btn" style="background:var(--red);border-color:var(--red);color:#fff" data-a="delOk">نعم، احذف الشركة</button><button class="btn" data-a="close">رجوع</button>`);return}
+ if(a==="delOk"){const c=coById(cur.cid);if(c&&await delCo(c.id)){addLog("حذف شركة: "+c.name);toast("تم حذف "+c.name)}dlg.close();return}
+ if(a==="closeAsk"){const lm=months().slice(-1)[0];cur={m:lm};
+  const rows=sorted().map(c=>[c,(c.cycles||[]).find(y=>y.m===lm)]).filter(x=>x[1]);
+  const busy=rows.filter(([,y])=>stage(y)>0||(y.rem||[]).length),free=rows.length-busy.length;
+  openDlg(`إلغاء دورة ${ml(lm)}`,free?`<p>سيتم حذف دورة <b>${ml(lm)}</b> من <b class="num">${free}</b> شركة، ويرجع النظام إلى ${ml(months().slice(-2)[0])}.</p>${busy.length?`<div class="banner">لن تُحذف دورة هذه الشركات لأنه بدأ العمل عليها (أُرسل إيميل أو أكثر): ${busy.map(([c])=>esc(c.name)).join("، ")}. للتراجع عنها اضغط على الخطوة المنفذة واختر «تراجع» ثم أعد المحاولة.</div>`:""}`:`<div class="banner">لا يمكن إلغاء هذه الدورة لأنه بدأ العمل على كل شركاتها. تراجع عن الخطوات المنفذة أولاً ثم أعد المحاولة.</div>`,
+  `${free?`<button class="btn" style="background:var(--red);border-color:var(--red);color:#fff" data-a="closeOk">نعم، ألغِ الدورة</button>`:""}<button class="btn" data-a="close">رجوع</button>`);return}
+ if(a==="closeOk"){const lm=cur.m;let n=0;for(const c of sorted()){const y=(c.cycles||[]).find(z=>z.m===lm);if(!y||stage(y)>0||(y.rem||[]).length)continue;const cc=clone(c);cc.cycles=cc.cycles.filter(z=>z.m!==lm);await saveCo(cc);n++}
+  addLog(`إلغاء دورة ${ml(lm)} لـ ${n} شركات`);month=null;dlg.close();toast("تم إلغاء دورة "+ml(lm));render();return}
  if(a==="newmonth"){const nm=nextM(months().slice(-1)[0]);let n=0;for(const c of sorted()){if(c.status!=="active"||(c.cycles||[]).some(y=>y.m===nm))continue;const cc=clone(c);cc.cycles=[...(cc.cycles||[]),{m:nm,amt:cc.fee,inv:"",pyt:"",s1:"",s2:"",s3:"",s4:"",note:""}];await saveCo(cc);n++}month=nm;addLog("فتح دورة "+ml(nm)+" لـ "+n+" شركات");toast("تم فتح دورة "+ml(nm));render();return}
  if(a==="addco"){const id="C"+Date.now().toString(36);await saveCo({id,name:"شركة جديدة",fee:0,status:"active",to:"",cc:"",note:"",order:50,cycles:[]});toast("أُضيفت شركة — عدّل بياناتها");return}
 });
