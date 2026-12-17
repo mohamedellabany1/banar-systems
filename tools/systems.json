@@ -6,5 +6,6 @@
   { "id": "aramco",      "claude": "KAS1VBoGYKHpM1vRHFtwnA", "slug": "93159a0d-a6f5-4466-b2eb-6d12f2ddbd2b", "name": "مشروع أرامكو" },
   { "id": "expenses",    "claude": "Vnq7QngMeNQv7pXBVLvg61", "slug": "e9260054-97ae-46cf-abd8-85ed0919e216", "name": "سداد المصروفات اليومية" },
   { "id": "contractor",  "claude": "DrcaMAoJLrybvknhFJC8UA", "slug": "681b0851-d38a-45cb-94c8-0c28bc9b862b", "name": "دفعات المقاول" },
+  { "id": "dit",         "claude": "2LAj5hFWRobWEBzQR7JfP2", "slug": "0ac6438c-83a7-43bd-8a44-77567ed2909d", "name": "مشاريع Dit",   "stateKey": "wejhat-state" },
   { "id": "portal",      "claude": "61BZjC9D2FGhsS5rH9DDo7", "slug": "28843429-a49e-4dd1-917c-f0e7283a25c2", "name": "لوحة المتابعة", "site": "" }
 ]

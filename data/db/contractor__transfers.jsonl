@@ -3,3 +3,6 @@
 {"id": "tmx731sa26unw", "data": {"amount": 48000, "by": "u_AYvEKqtqsbR3M9qWUlm2ZA", "createdAt": 1796273812586, "date": "2026-12-02", "lines": [{"amount": 48000, "iid": "c7", "pid": "p1"}], "note": ""}}
 {"id": "tmxbn8my01yv8", "data": {"amount": 50000, "by": "u_AYvEKqtqsbR3M9qWUlm2ZA", "createdAt": 1796549589288, "date": "2026-12-06", "lines": [{"amount": 31557.05, "iid": "c7", "pid": "p1"}, {"amount": 18442.95, "iid": "c7", "pid": "p2"}], "note": ""}}
 {"id": "tmxfsroehej2k", "data": {"amount": 50000, "by": "u_AYvEKqtqsbR3M9qWUlm2ZA", "createdAt": 1796800740425, "date": "2026-12-08", "lines": [{"amount": 50000, "iid": "c7", "pid": "p2"}], "note": ""}}
+{"id": "tmxmvjeosars1", "data": {"amount": 59783.3, "by": "u_AYvEKqtqsbR3M9qWUlm2ZA", "createdAt": 1797228656668, "date": "2026-12-13", "lines": [{"amount": 59783.3, "iid": "c11", "pid": "p3"}], "note": ""}}
+{"id": "tmxq33ozsb0xm", "data": {"amount": 35869.98, "by": "u_AYvEKqtqsbR3M9qWUlm2ZA", "createdAt": 1797422758984, "date": "2026-12-16", "lines": [{"amount": 29891.65, "iid": "c13", "pid": "p3"}, {"amount": 5978.33, "iid": "c14", "pid": "p3"}], "note": ""}}
+{"id": "tmxrjd0n2fm6p", "data": {"amount": 55458.75, "by": "u_AYvEKqtqsbR3M9qWUlm2ZA", "createdAt": 1797510534014, "date": "2026-12-17", "lines": [{"amount": 55458.75, "iid": "c8", "pid": "p1"}], "note": ""}}

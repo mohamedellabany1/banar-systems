@@ -188,7 +188,7 @@
 
   var ready = api("GET", "/api/me").then(function (r) {
       // بعد استرجاع نسخة احتياطية: امسح أي نسخة محلية قديمة من وجا/جسارة
-      try { if (r.epoch && localStorage.getItem("bnr-epoch") !== r.epoch) { if (STATE_KEY) localStorage.removeItem(STATE_KEY); if (localStorage.getItem("bnr-epoch")) { ["waja-state", "jasarah-state"].forEach(function (k) { localStorage.removeItem(k); }); } localStorage.setItem("bnr-epoch", r.epoch); } } catch (e) {}
+      try { if (r.epoch && localStorage.getItem("bnr-epoch") !== r.epoch) { if (STATE_KEY) localStorage.removeItem(STATE_KEY); if (localStorage.getItem("bnr-epoch")) { ["waja-state", "jasarah-state", "wejhat-state"].forEach(function (k) { localStorage.removeItem(k); }); } localStorage.setItem("bnr-epoch", r.epoch); } } catch (e) {}
       showBar(r.user); return r.user; })
     .catch(function () { showLogin(); return new Promise(noop); });
 

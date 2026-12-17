@@ -35,8 +35,8 @@ function readableExports(docs) {
     it.amount, DEC[it.decision] || it.decision, it.paid ? "نعم" : "", it.paidAt || "", it.note, (it.files || []).map(f => f.name).join(" | ")])));
   add("سداد-المصروفات", ex);
 
-  /* وجا وجسارة */
-  for (const [app, label] of [["waja", "وجا"], ["jasara", "جسارة"]]) {
+  /* وجا وجسارة و Dit */
+  for (const [app, label] of [["waja", "وجا"], ["jasara", "جسارة"], ["dit", "Dit"]]) {
     const st = doc(docs, `apps/${app}/state/main`);
     let s = null; try { s = st && JSON.parse(st.json); } catch {}
     if (!s || !Array.isArray(s.projects)) continue;
